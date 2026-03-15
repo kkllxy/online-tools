@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="单位换算器 - 长度、重量、温度、面积、体积、数据存储等单位换算">
+  <title>单位换算器 | 在线工具集</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}:root{--bg-primary:#0a0e1a;--bg-secondary:#111827;--bg-card:#1a1f35;--border-color:rgba(99,102,241,0.2);--border-glow:rgba(99,102,241,0.4);--text-primary:#f1f5f9;--text-secondary:#94a3b8;--text-muted:#64748b;--accent-start:#6366f1;--accent-end:#a855f7;--success:#34d399;--radius:16px;--radius-sm:10px;--shadow:0 8px 32px rgba(0,0,0,0.3);--shadow-glow:0 0 30px rgba(99,102,241,0.15);--transition:all 0.3s cubic-bezier(0.4,0,0.2,1);--nav-height:64px}body{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg-primary);color:var(--text-primary);min-height:100vh;line-height:1.6}body::before{content:'';position:fixed;top:0;left:0;right:0;bottom:0;background:radial-gradient(ellipse 80% 60% at 20% 10%,rgba(99,102,241,0.08) 0%,transparent 60%),radial-gradient(ellipse 60% 50% at 80% 90%,rgba(168,85,247,0.06) 0%,transparent 60%);pointer-events:none;z-index:0}
+    .top-nav{position:fixed;top:0;left:0;right:0;height:var(--nav-height);background:rgba(10,14,26,0.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--border-color);z-index:100;display:flex;align-items:center;padding:0 24px}.nav-brand{font-size:1.15rem;font-weight:700;background:linear-gradient(135deg,var(--accent-start),var(--accent-end));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-decoration:none;margin-right:32px;white-space:nowrap}.nav-items{display:flex;gap:4px;list-style:none;flex:1;overflow:visible}.nav-category{position:relative}.nav-category-btn{background:none;border:none;color:var(--text-secondary);font-size:.88rem;font-family:inherit;padding:8px 14px;border-radius:8px;cursor:pointer;transition:var(--transition);white-space:nowrap;display:flex;align-items:center;gap:6px}.nav-category-btn:hover{background:rgba(99,102,241,0.1);color:var(--text-primary)}.nav-dropdown{position:absolute;top:100%;left:0;min-width:220px;background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-sm);box-shadow:var(--shadow),var(--shadow-glow);padding:8px;opacity:0;visibility:hidden;transform:translateY(-8px);transition:all .25s ease;z-index:200}.nav-category:hover .nav-dropdown,.nav-category.open .nav-dropdown{opacity:1;visibility:visible;transform:translateY(0)}.nav-dropdown a{display:flex;align-items:center;gap:10px;padding:10px 14px;color:var(--text-secondary);text-decoration:none;font-size:.88rem;border-radius:8px;transition:var(--transition)}.nav-dropdown a:hover{background:rgba(99,102,241,0.1);color:var(--text-primary)}.nav-dropdown a.current{background:rgba(99,102,241,0.15);color:var(--accent-start)}.nav-dropdown .tool-icon{width:28px;height:28px;border-radius:6px;background:rgba(99,102,241,0.1);display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0}.nav-toggle{display:none;background:none;border:none;color:var(--text-primary);font-size:1.5rem;cursor:pointer;padding:4px}
+    @media(max-width:768px){.nav-toggle{display:block}.nav-items{display:none;position:fixed;top:var(--nav-height);left:0;right:0;bottom:0;background:rgba(10,14,26,0.97);flex-direction:column;padding:16px;gap:0;overflow-y:auto}.nav-items.open{display:flex}.nav-dropdown{position:static;opacity:1;visibility:visible;transform:none;box-shadow:none;background:transparent;border:none;padding:0 0 0 16px;max-height:0;overflow:hidden;transition:max-height .3s ease}.nav-category.open .nav-dropdown{max-height:600px}}
+    .container{max-width:720px;margin:0 auto;padding:calc(var(--nav-height) + 32px) 24px 40px;position:relative;z-index:1}
+    .page-header{text-align:center;margin-bottom:28px}.page-header h1{font-size:2rem;font-weight:700;background:linear-gradient(135deg,var(--accent-start),var(--accent-end));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:8px}.page-header p{color:var(--text-secondary);font-size:.95rem}
+    .cat-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px;justify-content:center}.cat-tab{padding:8px 16px;background:var(--bg-card);border:1px solid var(--border-color);border-radius:20px;color:var(--text-secondary);font-size:.82rem;cursor:pointer;transition:var(--transition);font-family:inherit}.cat-tab:hover{border-color:var(--border-glow);color:var(--text-primary)}.cat-tab.active{background:linear-gradient(135deg,var(--accent-start),var(--accent-end));color:#fff;border-color:transparent}
+    .card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius);padding:24px;margin-bottom:20px}
+    .converter-row{display:flex;gap:12px;align-items:flex-end;margin-bottom:16px;flex-wrap:wrap}.form-group{flex:1;min-width:150px}.form-group label{display:block;font-size:.82rem;color:var(--text-muted);margin-bottom:6px}.form-group input,.form-group select{width:100%;background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:8px;color:var(--text-primary);padding:12px 14px;font-family:inherit;font-size:.95rem;outline:none;transition:var(--transition)}.form-group input:focus{border-color:var(--accent-start);box-shadow:0 0 0 3px rgba(99,102,241,0.1)}
+    .swap-btn{padding:10px;background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:8px;color:var(--text-secondary);cursor:pointer;font-size:1.2rem;transition:var(--transition);flex-shrink:0;margin-bottom:0}.swap-btn:hover{border-color:var(--border-glow);color:var(--text-primary);transform:rotate(180deg)}
+    .result-display{text-align:center;padding:20px;background:var(--bg-secondary);border-radius:var(--radius-sm);margin-top:4px}.result-display .big{font-size:2rem;font-weight:700;color:var(--text-primary);font-family:'Courier New',monospace}.result-display .small{font-size:.85rem;color:var(--text-muted);margin-top:4px}
+    .all-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:16px}.all-item{background:var(--bg-secondary);border-radius:8px;padding:10px 14px;cursor:pointer;transition:var(--transition)}.all-item:hover{background:rgba(99,102,241,0.08)}.all-item .lbl{font-size:.75rem;color:var(--text-muted)}.all-item .val{font-family:'Courier New',monospace;font-size:.88rem;color:var(--text-primary)}
+    .toast{position:fixed;bottom:24px;right:24px;padding:12px 24px;background:var(--success);color:#000;border-radius:8px;font-size:.88rem;font-weight:600;opacity:0;transform:translateY(10px);transition:all .3s ease;z-index:999;pointer-events:none}.toast.show{opacity:1;transform:translateY(0)}
+    .footer{text-align:center;padding:32px 0 16px;color:var(--text-muted);font-size:.8rem}
+  </style>
+</head>
+<body>
+  <nav class="top-nav"><a href="../index.html" class="nav-brand">🧰 在线工具集</a><button class="nav-toggle" id="nav-toggle" aria-label="菜单">☰</button><ul class="nav-items" id="nav-items"><li class="nav-category"><button class="nav-category-btn">🖼️ 图片/媒体</button><div class="nav-dropdown"><a href="photo-compress.html"><span class="tool-icon">📸</span> 照片压缩</a><a href="image-converter.html"><span class="tool-icon">🔄</span> 格式转换</a><a href="image-collage.html"><span class="tool-icon">🧩</span> 图片拼接</a><a href="image-watermark.html"><span class="tool-icon">💧</span> 图片加水印</a><a href="gif-maker.html"><span class="tool-icon">🎞️</span> GIF 制作</a><a href="image-crop.html"><span class="tool-icon">✂️</span> 裁剪圆角</a><a href="favicon-generator.html"><span class="tool-icon">⭐</span> Favicon 生成</a></div></li><li class="nav-category"><button class="nav-category-btn">📝 文本/编码</button><div class="nav-dropdown"><a href="markdown-editor.html"><span class="tool-icon">📝</span> Markdown 编辑器</a><a href="json-formatter.html"><span class="tool-icon">📋</span> JSON 格式化</a><a href="base64-codec.html"><span class="tool-icon">🔐</span> Base64 编解码</a><a href="regex-tester.html"><span class="tool-icon">🔍</span> 正则测试</a><a href="text-diff.html"><span class="tool-icon">📊</span> 文本对比</a></div></li><li class="nav-category"><button class="nav-category-btn">🎨 设计/创意</button><div class="nav-dropdown"><a href="color-palette.html"><span class="tool-icon">🎨</span> 配色方案</a><a href="css-gradient.html"><span class="tool-icon">🌈</span> CSS 渐变</a><a href="svg-editor.html"><span class="tool-icon">✏️</span> SVG 编辑器</a><a href="qrcode-generator.html"><span class="tool-icon">📱</span> 二维码生成</a></div></li><li class="nav-category"><button class="nav-category-btn">🔧 实用工具</button><div class="nav-dropdown"><a href="password-generator.html"><span class="tool-icon">🔑</span> 密码生成</a><a href="timestamp-converter.html"><span class="tool-icon">⏰</span> 时间戳转换</a><a href="unit-converter.html"><span class="tool-icon">📏</span> 单位换算</a><a href="pomodoro-timer.html"><span class="tool-icon">🍅</span> 番茄钟</a><a href="ledger.html"><span class="tool-icon">💰</span> 记账本</a></div></li><li class="nav-category"><button class="nav-category-btn">💡 开发者工具</button><div class="nav-dropdown"><a href="code-playground.html"><span class="tool-icon">💻</span> 在线编辑器</a><a href="color-picker.html"><span class="tool-icon">🎯</span> 颜色选择器</a><a href="lorem-ipsum.html"><span class="tool-icon">📄</span> Lorem Ipsum</a><a href="cron-parser.html"><span class="tool-icon">⏱️</span> Cron 解析器</a></div></li></ul></nav>
+
+  <div class="container">
+    <div class="page-header"><h1>📏 单位换算器</h1><p>长度、重量、温度、面积、体积、数据存储等单位换算</p></div>
+    <div class="cat-tabs" id="catTabs"></div>
+    <div class="card">
+      <div class="converter-row">
+        <div class="form-group"><label>数值</label><input type="number" id="inputVal" value="1" step="any"></div>
+        <div class="form-group"><label>从</label><select id="fromUnit"></select></div>
+        <button class="swap-btn" onclick="swapUnits()">⇄</button>
+        <div class="form-group"><label>到</label><select id="toUnit"></select></div>
+      </div>
+      <div class="result-display"><div class="big" id="resultVal">-</div><div class="small" id="resultDesc"></div></div>
+      <div class="all-results" id="allResults"></div>
+    </div>
+    <footer class="footer">在线工具集 · 所有处理均在浏览器本地完成</footer>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script>
+  (() => {
+    const navToggle=document.getElementById('nav-toggle'),navItems=document.getElementById('nav-items');navToggle.addEventListener('click',()=>{navItems.classList.toggle('open');navToggle.textContent=navItems.classList.contains('open')?'✕':'☰'});function closeAllCategories(except){document.querySelectorAll('.nav-category').forEach(c=>{if(c!==except)c.classList.remove('open')})}document.querySelectorAll('.nav-category-btn').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const cat=b.parentElement;const wasOpen=cat.classList.contains('open');closeAllCategories(cat);cat.classList.toggle('open',!wasOpen)}));document.addEventListener('click',e=>{if(!e.target.closest('.nav-category'))closeAllCategories()});document.querySelectorAll('.nav-dropdown a').forEach(a=>a.addEventListener('click',()=>{closeAllCategories();if(window.innerWidth<=768){navItems.classList.remove('open');navToggle.textContent='☰'}}));const cp=location.pathname.split('/').pop();document.querySelectorAll('.nav-dropdown a').forEach(a=>{if(a.getAttribute('href')===cp)a.classList.add('current')});
+
+    const categories = {
+      '📏 长度': { units: { '米 (m)':1, '千米 (km)':1000, '厘米 (cm)':0.01, '毫米 (mm)':0.001, '英里 (mi)':1609.344, '码 (yd)':0.9144, '英尺 (ft)':0.3048, '英寸 (in)':0.0254, '海里 (nmi)':1852 } },
+      '⚖️ 重量': { units: { '千克 (kg)':1, '克 (g)':0.001, '毫克 (mg)':0.000001, '吨 (t)':1000, '磅 (lb)':0.453592, '盎司 (oz)':0.0283495, '斤':0.5 } },
+      '🌡️ 温度': { units: { '摄氏度 (°C)':'C', '华氏度 (°F)':'F', '开尔文 (K)':'K' }, isTemp: true },
+      '📐 面积': { units: { '平方米 (m²)':1, '平方千米 (km²)':1e6, '公顷 (ha)':1e4, '亩':666.667, '平方英尺 (ft²)':0.092903, '平方英里 (mi²)':2.59e6, '英亩':4046.86 } },
+      '🧊 体积': { units: { '升 (L)':1, '毫升 (mL)':0.001, '立方米 (m³)':1000, '加仑 (gal)':3.78541, '品脱 (pt)':0.473176, '杯 (cup)':0.236588 } },
+      '💾 数据': { units: { 'B':1, 'KB':1024, 'MB':1048576, 'GB':1073741824, 'TB':1099511627776, 'PB':1125899906842624 } },
+      '🚀 速度': { units: { '米/秒 (m/s)':1, '千米/时 (km/h)':0.277778, '英里/时 (mph)':0.44704, '节 (kn)':0.514444, '马赫':340.29 } }
+    };
+
+    let currentCat = Object.keys(categories)[0];
+    const catTabs = document.getElementById('catTabs');
+    Object.keys(categories).forEach(name => {
+      const btn = document.createElement('button');
+      btn.className = 'cat-tab' + (name === currentCat ? ' active' : '');
+      btn.textContent = name;
+      btn.addEventListener('click', () => { currentCat = name; document.querySelectorAll('.cat-tab').forEach(b => b.classList.remove('active')); btn.classList.add('active'); populateUnits(); convert(); });
+      catTabs.appendChild(btn);
+    });
+
+    function populateUnits() {
+      const cat = categories[currentCat];
+      const from = document.getElementById('fromUnit'), to = document.getElementById('toUnit');
+      from.innerHTML = ''; to.innerHTML = '';
+      Object.keys(cat.units).forEach((u, i) => {
+        from.add(new Option(u, u)); to.add(new Option(u, u));
+      });
+      if (to.options.length > 1) to.selectedIndex = 1;
+    }
+
+    function convertTemp(val, from, to) {
+      let c;
+      if (from === 'C') c = val;
+      else if (from === 'F') c = (val - 32) * 5/9;
+      else c = val - 273.15;
+      if (to === 'C') return c;
+      if (to === 'F') return c * 9/5 + 32;
+      return c + 273.15;
+    }
+
+    function convert() {
+      const cat = categories[currentCat];
+      const val = parseFloat(document.getElementById('inputVal').value) || 0;
+      const fromKey = document.getElementById('fromUnit').value;
+      const toKey = document.getElementById('toUnit').value;
+      let result;
+      if (cat.isTemp) {
+        result = convertTemp(val, cat.units[fromKey], cat.units[toKey]);
+      } else {
+        const fromFactor = cat.units[fromKey];
+        const toFactor = cat.units[toKey];
+        result = val * fromFactor / toFactor;
+      }
+      const fmt = Number.isInteger(result) ? result.toString() : result.toPrecision(10).replace(/\.?0+$/, '');
+      document.getElementById('resultVal').textContent = fmt;
+      document.getElementById('resultDesc').textContent = `${val} ${fromKey} = ${fmt} ${toKey}`;
+
+      // All conversions
+      const allEl = document.getElementById('allResults');
+      allEl.innerHTML = '';
+      Object.keys(cat.units).forEach(u => {
+        if (u === fromKey) return;
+        let r;
+        if (cat.isTemp) r = convertTemp(val, cat.units[fromKey], cat.units[u]);
+        else r = val * cat.units[fromKey] / cat.units[u];
+        const fmtR = Number.isInteger(r) ? r.toString() : r.toPrecision(8).replace(/\.?0+$/, '');
+        const div = document.createElement('div');
+        div.className = 'all-item';
+        div.innerHTML = `<div class="lbl">${u}</div><div class="val">${fmtR}</div>`;
+        div.addEventListener('click', () => { navigator.clipboard.writeText(fmtR).then(() => showToast('已复制')); });
+        allEl.appendChild(div);
+      });
+    }
+
+    window.swapUnits = function() {
+      const f = document.getElementById('fromUnit'), t = document.getElementById('toUnit');
+      [f.value, t.value] = [t.value, f.value]; convert();
+    };
+
+    document.getElementById('inputVal').addEventListener('input', convert);
+    document.getElementById('fromUnit').addEventListener('change', convert);
+    document.getElementById('toUnit').addEventListener('change', convert);
+
+    populateUnits(); convert();
+
+    function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000)}
+  })();
+  </script>
+</body>
+</html>

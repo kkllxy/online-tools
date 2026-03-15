@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="番茄钟 - 番茄工作法计时器，专注工作，定时休息">
+  <title>番茄钟 | 在线工具集</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}:root{--bg-primary:#0a0e1a;--bg-secondary:#111827;--bg-card:#1a1f35;--border-color:rgba(99,102,241,0.2);--border-glow:rgba(99,102,241,0.4);--text-primary:#f1f5f9;--text-secondary:#94a3b8;--text-muted:#64748b;--accent-start:#6366f1;--accent-end:#a855f7;--success:#34d399;--warning:#fbbf24;--danger:#f87171;--radius:16px;--radius-sm:10px;--shadow:0 8px 32px rgba(0,0,0,0.3);--shadow-glow:0 0 30px rgba(99,102,241,0.15);--transition:all 0.3s cubic-bezier(0.4,0,0.2,1);--nav-height:64px}body{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg-primary);color:var(--text-primary);min-height:100vh;line-height:1.6}body::before{content:'';position:fixed;top:0;left:0;right:0;bottom:0;background:radial-gradient(ellipse 80% 60% at 20% 10%,rgba(99,102,241,0.08) 0%,transparent 60%),radial-gradient(ellipse 60% 50% at 80% 90%,rgba(168,85,247,0.06) 0%,transparent 60%);pointer-events:none;z-index:0}
+    .top-nav{position:fixed;top:0;left:0;right:0;height:var(--nav-height);background:rgba(10,14,26,0.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--border-color);z-index:100;display:flex;align-items:center;padding:0 24px}.nav-brand{font-size:1.15rem;font-weight:700;background:linear-gradient(135deg,var(--accent-start),var(--accent-end));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-decoration:none;margin-right:32px;white-space:nowrap}.nav-items{display:flex;gap:4px;list-style:none;flex:1;overflow:visible}.nav-category{position:relative}.nav-category-btn{background:none;border:none;color:var(--text-secondary);font-size:.88rem;font-family:inherit;padding:8px 14px;border-radius:8px;cursor:pointer;transition:var(--transition);white-space:nowrap;display:flex;align-items:center;gap:6px}.nav-category-btn:hover{background:rgba(99,102,241,0.1);color:var(--text-primary)}.nav-dropdown{position:absolute;top:100%;left:0;min-width:220px;background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-sm);box-shadow:var(--shadow),var(--shadow-glow);padding:8px;opacity:0;visibility:hidden;transform:translateY(-8px);transition:all .25s ease;z-index:200}.nav-category:hover .nav-dropdown,.nav-category.open .nav-dropdown{opacity:1;visibility:visible;transform:translateY(0)}.nav-dropdown a{display:flex;align-items:center;gap:10px;padding:10px 14px;color:var(--text-secondary);text-decoration:none;font-size:.88rem;border-radius:8px;transition:var(--transition)}.nav-dropdown a:hover{background:rgba(99,102,241,0.1);color:var(--text-primary)}.nav-dropdown a.current{background:rgba(99,102,241,0.15);color:var(--accent-start)}.nav-dropdown .tool-icon{width:28px;height:28px;border-radius:6px;background:rgba(99,102,241,0.1);display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0}.nav-toggle{display:none;background:none;border:none;color:var(--text-primary);font-size:1.5rem;cursor:pointer;padding:4px}@media(max-width:768px){.nav-toggle{display:block}.nav-items{display:none;position:fixed;top:var(--nav-height);left:0;right:0;bottom:0;background:rgba(10,14,26,0.97);flex-direction:column;padding:16px;gap:0;overflow-y:auto}.nav-items.open{display:flex}.nav-dropdown{position:static;opacity:1;visibility:visible;transform:none;box-shadow:none;background:transparent;border:none;padding:0 0 0 16px;max-height:0;overflow:hidden;transition:max-height .3s ease}.nav-category.open .nav-dropdown{max-height:600px}}
+
+    .container{max-width:500px;margin:0 auto;padding:calc(var(--nav-height) + 40px) 24px 40px;position:relative;z-index:1;text-align:center}
+    .page-header{margin-bottom:32px}.page-header h1{font-size:2rem;font-weight:700;background:linear-gradient(135deg,var(--accent-start),var(--accent-end));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:8px}.page-header p{color:var(--text-secondary);font-size:.95rem}
+    .mode-tabs{display:flex;gap:6px;margin-bottom:32px;justify-content:center}.mode-tab{padding:10px 20px;background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-sm);color:var(--text-secondary);font-size:.88rem;cursor:pointer;transition:var(--transition);font-family:inherit}.mode-tab:hover{border-color:var(--border-glow)}.mode-tab.active{background:linear-gradient(135deg,var(--accent-start),var(--accent-end));color:#fff;border-color:transparent}
+    .timer-circle{width:280px;height:280px;margin:0 auto 32px;position:relative;display:flex;align-items:center;justify-content:center}
+    .timer-ring{position:absolute;top:0;left:0;width:100%;height:100%;transform:rotate(-90deg)}
+    .timer-ring circle{fill:transparent;stroke-width:6;stroke-linecap:round}
+    .ring-bg{stroke:var(--border-color)}
+    .ring-progress{stroke:var(--accent-start);transition:stroke-dashoffset 1s linear}
+    .timer-display{font-family:'Courier New',monospace;font-size:3.5rem;font-weight:700;color:var(--text-primary);z-index:2}
+    .timer-label{font-size:.85rem;color:var(--text-muted);margin-top:4px;z-index:2}
+    .timer-inner{z-index:2;display:flex;flex-direction:column;align-items:center}
+    .controls{display:flex;gap:12px;justify-content:center;margin-bottom:32px}
+    .btn{padding:12px 28px;border:none;border-radius:var(--radius-sm);font-family:inherit;font-size:.95rem;cursor:pointer;transition:var(--transition);display:inline-flex;align-items:center;gap:6px}.btn-primary{background:linear-gradient(135deg,var(--accent-start),var(--accent-end));color:#fff}.btn-primary:hover{transform:translateY(-2px);box-shadow:0 4px 15px rgba(99,102,241,0.4)}.btn-secondary{background:var(--bg-card);border:1px solid var(--border-color);color:var(--text-secondary)}.btn-secondary:hover{border-color:var(--border-glow)}
+    .stats{display:flex;gap:16px;justify-content:center}.stat-item{background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-sm);padding:16px 24px;min-width:100px}.stat-item .num{font-size:1.5rem;font-weight:700;color:var(--text-primary)}.stat-item .lbl{font-size:.78rem;color:var(--text-muted);margin-top:2px}
+    .footer{text-align:center;padding:32px 0 16px;color:var(--text-muted);font-size:.8rem}
+  </style>
+</head>
+<body>
+  <nav class="top-nav"><a href="../index.html" class="nav-brand">🧰 在线工具集</a><button class="nav-toggle" id="nav-toggle" aria-label="菜单">☰</button><ul class="nav-items" id="nav-items"><li class="nav-category"><button class="nav-category-btn">🖼️ 图片/媒体</button><div class="nav-dropdown"><a href="photo-compress.html"><span class="tool-icon">📸</span> 照片压缩</a><a href="image-converter.html"><span class="tool-icon">🔄</span> 格式转换</a><a href="image-collage.html"><span class="tool-icon">🧩</span> 图片拼接</a><a href="image-watermark.html"><span class="tool-icon">💧</span> 图片加水印</a><a href="gif-maker.html"><span class="tool-icon">🎞️</span> GIF 制作</a><a href="image-crop.html"><span class="tool-icon">✂️</span> 裁剪圆角</a><a href="favicon-generator.html"><span class="tool-icon">⭐</span> Favicon 生成</a></div></li><li class="nav-category"><button class="nav-category-btn">📝 文本/编码</button><div class="nav-dropdown"><a href="markdown-editor.html"><span class="tool-icon">📝</span> Markdown 编辑器</a><a href="json-formatter.html"><span class="tool-icon">📋</span> JSON 格式化</a><a href="base64-codec.html"><span class="tool-icon">🔐</span> Base64 编解码</a><a href="regex-tester.html"><span class="tool-icon">🔍</span> 正则测试</a><a href="text-diff.html"><span class="tool-icon">📊</span> 文本对比</a></div></li><li class="nav-category"><button class="nav-category-btn">🎨 设计/创意</button><div class="nav-dropdown"><a href="color-palette.html"><span class="tool-icon">🎨</span> 配色方案</a><a href="css-gradient.html"><span class="tool-icon">🌈</span> CSS 渐变</a><a href="svg-editor.html"><span class="tool-icon">✏️</span> SVG 编辑器</a><a href="qrcode-generator.html"><span class="tool-icon">📱</span> 二维码生成</a></div></li><li class="nav-category"><button class="nav-category-btn">🔧 实用工具</button><div class="nav-dropdown"><a href="password-generator.html"><span class="tool-icon">🔑</span> 密码生成</a><a href="timestamp-converter.html"><span class="tool-icon">⏰</span> 时间戳转换</a><a href="unit-converter.html"><span class="tool-icon">📏</span> 单位换算</a><a href="pomodoro-timer.html"><span class="tool-icon">🍅</span> 番茄钟</a><a href="ledger.html"><span class="tool-icon">💰</span> 记账本</a></div></li><li class="nav-category"><button class="nav-category-btn">💡 开发者工具</button><div class="nav-dropdown"><a href="code-playground.html"><span class="tool-icon">💻</span> 在线编辑器</a><a href="color-picker.html"><span class="tool-icon">🎯</span> 颜色选择器</a><a href="lorem-ipsum.html"><span class="tool-icon">📄</span> Lorem Ipsum</a><a href="cron-parser.html"><span class="tool-icon">⏱️</span> Cron 解析器</a></div></li></ul></nav>
+
+  <div class="container">
+    <div class="page-header"><h1>🍅 番茄钟</h1><p>番茄工作法 · 专注 25 分钟 · 休息 5 分钟</p></div>
+    <div class="mode-tabs">
+      <button class="mode-tab active" onclick="setMode('work')">🍅 工作 25:00</button>
+      <button class="mode-tab" onclick="setMode('short')">☕ 短休 5:00</button>
+      <button class="mode-tab" onclick="setMode('long')">🌴 长休 15:00</button>
+    </div>
+    <div class="timer-circle">
+      <svg class="timer-ring" viewBox="0 0 280 280"><circle class="ring-bg" cx="140" cy="140" r="130"/><circle class="ring-progress" id="progress" cx="140" cy="140" r="130" stroke-dasharray="816.81" stroke-dashoffset="0"/></svg>
+      <div class="timer-inner"><div class="timer-display" id="timerDisplay">25:00</div><div class="timer-label" id="timerLabel">准备开始</div></div>
+    </div>
+    <div class="controls">
+      <button class="btn btn-primary" id="startBtn" onclick="toggleTimer()">▶ 开始</button>
+      <button class="btn btn-secondary" onclick="resetTimer()">↺ 重置</button>
+    </div>
+    <div class="stats">
+      <div class="stat-item"><div class="num" id="pomodoroCount">0</div><div class="lbl">完成番茄</div></div>
+      <div class="stat-item"><div class="num" id="totalMinutes">0</div><div class="lbl">专注分钟</div></div>
+    </div>
+    <footer class="footer">在线工具集 · 所有处理均在浏览器本地完成</footer>
+  </div>
+  <script>
+  (() => {
+    const navToggle=document.getElementById('nav-toggle'),navItems=document.getElementById('nav-items');navToggle.addEventListener('click',()=>{navItems.classList.toggle('open');navToggle.textContent=navItems.classList.contains('open')?'✕':'☰'});function closeAllCategories(except){document.querySelectorAll('.nav-category').forEach(c=>{if(c!==except)c.classList.remove('open')})}document.querySelectorAll('.nav-category-btn').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const cat=b.parentElement;const wasOpen=cat.classList.contains('open');closeAllCategories(cat);cat.classList.toggle('open',!wasOpen)}));document.addEventListener('click',e=>{if(!e.target.closest('.nav-category'))closeAllCategories()});document.querySelectorAll('.nav-dropdown a').forEach(a=>a.addEventListener('click',()=>{closeAllCategories();if(window.innerWidth<=768){navItems.classList.remove('open');navToggle.textContent='☰'}}));const cp=location.pathname.split('/').pop();document.querySelectorAll('.nav-dropdown a').forEach(a=>{if(a.getAttribute('href')===cp)a.classList.add('current')});
+
+    const modes={work:25*60,short:5*60,long:15*60};
+    let mode='work',remaining=modes.work,total=modes.work,running=false,timer=null;
+    let pomodoroCount=parseInt(localStorage.getItem('pomo_count')||'0');
+    let totalMins=parseInt(localStorage.getItem('pomo_mins')||'0');
+    document.getElementById('pomodoroCount').textContent=pomodoroCount;
+    document.getElementById('totalMinutes').textContent=totalMins;
+    const circumference=2*Math.PI*130;
+
+    function updateDisplay(){
+      const m=Math.floor(remaining/60),s=remaining%60;
+      document.getElementById('timerDisplay').textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+      document.title=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')} - 番茄钟`;
+      const pct=1-remaining/total;
+      document.getElementById('progress').style.strokeDashoffset=circumference*(1-pct);
+    }
+
+    window.setMode=function(m){
+      mode=m;running=false;clearInterval(timer);
+      remaining=total=modes[m];
+      document.getElementById('startBtn').textContent='▶ 开始';
+      document.getElementById('timerLabel').textContent='准备开始';
+      document.querySelectorAll('.mode-tab').forEach((t,i)=>t.classList.toggle('active',['work','short','long'][i]===m));
+      updateDisplay();
+    };
+
+    window.toggleTimer=function(){
+      if(running){running=false;clearInterval(timer);document.getElementById('startBtn').textContent='▶ 继续';document.getElementById('timerLabel').textContent='已暂停';}
+      else{running=true;document.getElementById('startBtn').textContent='⏸ 暂停';document.getElementById('timerLabel').textContent=mode==='work'?'专注中...':'休息中...';
+        timer=setInterval(()=>{
+          remaining--;updateDisplay();
+          if(remaining<=0){clearInterval(timer);running=false;
+            document.getElementById('startBtn').textContent='▶ 开始';
+            document.getElementById('timerLabel').textContent='完成！';
+            if(mode==='work'){pomodoroCount++;totalMins+=modes.work/60;localStorage.setItem('pomo_count',pomodoroCount);localStorage.setItem('pomo_mins',totalMins);document.getElementById('pomodoroCount').textContent=pomodoroCount;document.getElementById('totalMinutes').textContent=totalMins;}
+            try{new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQ==').play();}catch(e){}
+          }
+        },1000);
+      }
+    };
+
+    window.resetTimer=function(){running=false;clearInterval(timer);remaining=total=modes[mode];document.getElementById('startBtn').textContent='▶ 开始';document.getElementById('timerLabel').textContent='准备开始';updateDisplay();};
+    updateDisplay();
+  })();
+  </script>
+</body>
+</html>

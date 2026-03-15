@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>图片格式转换 | 在线工具集</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}:root{--bg-primary:#0a0e1a;--bg-secondary:#111827;--bg-card:#1a1f35;--border-color:rgba(99,102,241,0.2);--border-glow:rgba(99,102,241,0.4);--text-primary:#f1f5f9;--text-secondary:#94a3b8;--text-muted:#64748b;--accent-start:#6366f1;--accent-end:#a855f7;--success:#34d399;--radius:16px;--radius-sm:10px;--shadow:0 8px 32px rgba(0,0,0,0.3);--shadow-glow:0 0 30px rgba(99,102,241,0.15);--transition:all 0.3s cubic-bezier(0.4,0,0.2,1);--nav-height:64px}body{font-family:'Inter',-apple-system,sans-serif;background:var(--bg-primary);color:var(--text-primary);min-height:100vh;line-height:1.6}body::before{content:'';position:fixed;top:0;left:0;right:0;bottom:0;background:radial-gradient(ellipse 80% 60% at 20% 10%,rgba(99,102,241,0.08) 0%,transparent 60%),radial-gradient(ellipse 60% 50% at 80% 90%,rgba(168,85,247,0.06) 0%,transparent 60%);pointer-events:none;z-index:0}.top-nav{position:fixed;top:0;left:0;right:0;height:var(--nav-height);background:rgba(10,14,26,0.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border-color);z-index:100;display:flex;align-items:center;padding:0 24px}.nav-brand{font-size:1.15rem;font-weight:700;background:linear-gradient(135deg,var(--accent-start),var(--accent-end));-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-decoration:none;margin-right:32px}.nav-items{display:flex;gap:4px;list-style:none;flex:1;overflow:visible}.nav-category{position:relative}.nav-category-btn{background:none;border:none;color:var(--text-secondary);font-size:.88rem;font-family:inherit;padding:8px 14px;border-radius:8px;cursor:pointer;transition:var(--transition);white-space:nowrap;display:flex;align-items:center;gap:6px}.nav-category-btn:hover{background:rgba(99,102,241,0.1);color:var(--text-primary)}.nav-dropdown{position:absolute;top:100%;left:0;min-width:220px;background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-sm);box-shadow:var(--shadow),var(--shadow-glow);padding:8px;opacity:0;visibility:hidden;transform:translateY(-8px);transition:all .25s ease;z-index:200}.nav-category:hover .nav-dropdown,.nav-category.open .nav-dropdown{opacity:1;visibility:visible;transform:translateY(0)}.nav-dropdown a{display:flex;align-items:center;gap:10px;padding:10px 14px;color:var(--text-secondary);text-decoration:none;font-size:.88rem;border-radius:8px;transition:var(--transition)}.nav-dropdown a:hover{background:rgba(99,102,241,0.1);color:var(--text-primary)}.nav-dropdown a.current{background:rgba(99,102,241,0.15);color:var(--accent-start)}.nav-dropdown .tool-icon{width:28px;height:28px;border-radius:6px;background:rgba(99,102,241,0.1);display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0}.nav-toggle{display:none;background:none;border:none;color:var(--text-primary);font-size:1.5rem;cursor:pointer}@media(max-width:768px){.nav-toggle{display:block}.nav-items{display:none;position:fixed;top:var(--nav-height);left:0;right:0;bottom:0;background:rgba(10,14,26,0.97);flex-direction:column;padding:16px;gap:0;overflow-y:auto}.nav-items.open{display:flex}.nav-dropdown{position:static;opacity:1;visibility:visible;transform:none;box-shadow:none;background:transparent;border:none;padding:0 0 0 16px;max-height:0;overflow:hidden;transition:max-height .3s ease}.nav-category.open .nav-dropdown{max-height:600px}}
+    .container{max-width:720px;margin:0 auto;padding:calc(var(--nav-height)+32px) 24px 40px;position:relative;z-index:1}.page-header{text-align:center;margin-bottom:24px}.page-header h1{font-size:2rem;font-weight:700;background:linear-gradient(135deg,var(--accent-start),var(--accent-end));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px}.page-header p{color:var(--text-secondary);font-size:.95rem}
+    .card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius);padding:24px;margin-bottom:20px}
+    .drop-zone{border:2px dashed var(--border-color);border-radius:var(--radius-sm);padding:48px 24px;text-align:center;transition:var(--transition);cursor:pointer}.drop-zone:hover,.drop-zone.drag{border-color:var(--accent-start);background:rgba(99,102,241,0.05)}.drop-zone p{color:var(--text-muted);font-size:.88rem;margin-top:8px}.drop-zone .icon{font-size:2.5rem;margin-bottom:8px}
+    input[type="file"]{display:none}
+    .controls{display:flex;gap:12px;margin:16px 0;flex-wrap:wrap;align-items:center}.form-group{display:flex;align-items:center;gap:6px}.form-group label{font-size:.82rem;color:var(--text-muted)}.form-group select,.form-group input{background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:6px;color:var(--text-primary);padding:8px 12px;font-size:.85rem;outline:none}
+    .btn{padding:10px 20px;border:none;border-radius:8px;font-family:inherit;font-size:.88rem;cursor:pointer;transition:var(--transition);display:inline-flex;align-items:center;gap:6px}.btn-primary{background:linear-gradient(135deg,var(--accent-start),var(--accent-end));color:#fff}.btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 15px rgba(99,102,241,0.4)}
+    .preview-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}@media(max-width:640px){.preview-grid{grid-template-columns:1fr}}
+    .preview-box{background:var(--bg-secondary);border-radius:var(--radius-sm);padding:12px;text-align:center}.preview-box img{max-width:100%;max-height:200px;border-radius:6px;margin-bottom:8px}.preview-box .info{font-size:.75rem;color:var(--text-muted)}
+    .toast{position:fixed;bottom:24px;right:24px;padding:12px 24px;background:var(--success);color:#000;border-radius:8px;font-size:.88rem;font-weight:600;opacity:0;transform:translateY(10px);transition:all .3s ease;z-index:999;pointer-events:none}.toast.show{opacity:1;transform:translateY(0)}
+    .footer{text-align:center;padding:32px 0 16px;color:var(--text-muted);font-size:.8rem}
+  </style>
+</head>
+<body>
+  <nav class="top-nav"><a href="../index.html" class="nav-brand">🧰 在线工具集</a><button class="nav-toggle" id="nav-toggle" aria-label="菜单">☰</button><ul class="nav-items" id="nav-items"><li class="nav-category"><button class="nav-category-btn">🖼️ 图片/媒体</button><div class="nav-dropdown"><a href="photo-compress.html"><span class="tool-icon">📸</span> 照片压缩</a><a href="image-converter.html"><span class="tool-icon">🔄</span> 格式转换</a><a href="image-collage.html"><span class="tool-icon">🧩</span> 图片拼接</a><a href="image-watermark.html"><span class="tool-icon">💧</span> 图片加水印</a><a href="gif-maker.html"><span class="tool-icon">🎞️</span> GIF 制作</a><a href="image-crop.html"><span class="tool-icon">✂️</span> 裁剪圆角</a><a href="favicon-generator.html"><span class="tool-icon">⭐</span> Favicon 生成</a></div></li><li class="nav-category"><button class="nav-category-btn">📝 文本/编码</button><div class="nav-dropdown"><a href="markdown-editor.html"><span class="tool-icon">📝</span> Markdown 编辑器</a><a href="json-formatter.html"><span class="tool-icon">📋</span> JSON 格式化</a><a href="base64-codec.html"><span class="tool-icon">🔐</span> Base64 编解码</a><a href="regex-tester.html"><span class="tool-icon">🔍</span> 正则测试</a><a href="text-diff.html"><span class="tool-icon">📊</span> 文本对比</a></div></li><li class="nav-category"><button class="nav-category-btn">🎨 设计/创意</button><div class="nav-dropdown"><a href="color-palette.html"><span class="tool-icon">🎨</span> 配色方案</a><a href="css-gradient.html"><span class="tool-icon">🌈</span> CSS 渐变</a><a href="svg-editor.html"><span class="tool-icon">✏️</span> SVG 编辑器</a><a href="qrcode-generator.html"><span class="tool-icon">📱</span> 二维码生成</a></div></li><li class="nav-category"><button class="nav-category-btn">🔧 实用工具</button><div class="nav-dropdown"><a href="password-generator.html"><span class="tool-icon">🔑</span> 密码生成</a><a href="timestamp-converter.html"><span class="tool-icon">⏰</span> 时间戳转换</a><a href="unit-converter.html"><span class="tool-icon">📏</span> 单位换算</a><a href="pomodoro-timer.html"><span class="tool-icon">🍅</span> 番茄钟</a><a href="ledger.html"><span class="tool-icon">💰</span> 记账本</a></div></li><li class="nav-category"><button class="nav-category-btn">💡 开发者工具</button><div class="nav-dropdown"><a href="code-playground.html"><span class="tool-icon">💻</span> 在线编辑器</a><a href="color-picker.html"><span class="tool-icon">🎯</span> 颜色选择器</a><a href="lorem-ipsum.html"><span class="tool-icon">📄</span> Lorem Ipsum</a><a href="cron-parser.html"><span class="tool-icon">⏱️</span> Cron 解析器</a></div></li></ul></nav>
+  <div class="container">
+    <div class="page-header"><h1>🔄 图片格式转换</h1><p>支持 PNG、JPEG、WebP 互相转换</p></div>
+    <div class="card">
+      <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()"><div class="icon">🖼️</div><p>拖拽图片到此处，或点击选择文件</p><p style="font-size:.78rem;color:var(--text-muted)">支持 PNG, JPEG, WebP, BMP, GIF</p></div>
+      <input type="file" id="fileInput" accept="image/*" multiple>
+      <div class="controls">
+        <div class="form-group"><label>输出格式</label><select id="outputFormat"><option value="image/png">PNG</option><option value="image/jpeg">JPEG</option><option value="image/webp">WebP</option></select></div>
+        <div class="form-group"><label>质量</label><input type="range" id="quality" min="10" max="100" value="90" style="width:120px"><span id="qualityVal" style="font-size:.82rem;color:var(--text-primary)">90%</span></div>
+        <button class="btn btn-primary" onclick="convertAll()">🔄 转换全部</button>
+      </div>
+      <div id="results"></div>
+    </div>
+    <footer class="footer">在线工具集 · 所有处理均在浏览器本地完成</footer>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script>
+  (()=>{
+    const navToggle=document.getElementById('nav-toggle'),navItems=document.getElementById('nav-items');navToggle.addEventListener('click',()=>{navItems.classList.toggle('open');navToggle.textContent=navItems.classList.contains('open')?'✕':'☰'});function closeAllCategories(except){document.querySelectorAll('.nav-category').forEach(c=>{if(c!==except)c.classList.remove('open')})}document.querySelectorAll('.nav-category-btn').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const cat=b.parentElement;const wasOpen=cat.classList.contains('open');closeAllCategories(cat);cat.classList.toggle('open',!wasOpen)}));document.addEventListener('click',e=>{if(!e.target.closest('.nav-category'))closeAllCategories()});document.querySelectorAll('.nav-dropdown a').forEach(a=>a.addEventListener('click',()=>{closeAllCategories();if(window.innerWidth<=768){navItems.classList.remove('open');navToggle.textContent='☰'}}));const cp=location.pathname.split('/').pop();document.querySelectorAll('.nav-dropdown a').forEach(a=>{if(a.getAttribute('href')===cp)a.classList.add('current')});
+
+    let files=[];
+    const dz=document.getElementById('dropZone'),fi=document.getElementById('fileInput');
+    dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('drag')});
+    dz.addEventListener('dragleave',()=>dz.classList.remove('drag'));
+    dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('drag');handleFiles(e.dataTransfer.files)});
+    fi.addEventListener('change',e=>handleFiles(e.target.files));
+    document.getElementById('quality').addEventListener('input',function(){document.getElementById('qualityVal').textContent=this.value+'%'});
+
+    function handleFiles(fl){files=[...fl].filter(f=>f.type.startsWith('image/'));if(files.length)dz.querySelector('p').textContent=`已选择 ${files.length} 个文件`;showToast(`已加载 ${files.length} 个文件`);}
+
+    window.convertAll=function(){
+      if(!files.length){showToast('请先选择图片');return;}
+      const fmt=document.getElementById('outputFormat').value;
+      const quality=parseInt(document.getElementById('quality').value)/100;
+      const ext=fmt.split('/')[1];
+      const results=document.getElementById('results');
+      results.innerHTML='<div style="text-align:center;padding:20px;color:var(--text-muted)">转换中...</div>';
+      let html='';
+      let done=0;
+      files.forEach((file,i)=>{
+        const reader=new FileReader();
+        reader.onload=e=>{
+          const img=new Image();
+          img.onload=()=>{
+            const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
+            c.getContext('2d').drawImage(img,0,0);
+            c.toBlob(blob=>{
+              const url=URL.createObjectURL(blob);
+              done++;
+              if(done===files.length){
+                results.innerHTML='';
+                files.forEach((f,j)=>{
+                  const reader2=new FileReader();reader2.onload=e2=>{
+                    const img2=new Image();img2.onload=()=>{
+                      const c2=document.createElement('canvas');c2.width=img2.width;c2.height=img2.height;
+                      c2.getContext('2d').drawImage(img2,0,0);
+                      c2.toBlob(blob2=>{
+                        const u=URL.createObjectURL(blob2);
+                        const div=document.createElement('div');div.className='preview-box';
+                        div.innerHTML=`<img src="${u}"><div class="info">${f.name} → .${ext} (${(blob2.size/1024).toFixed(1)} KB)</div><a href="${u}" download="${f.name.replace(/\.\w+$/,'')}.${ext}" style="color:var(--accent-start);font-size:.82rem">📥 下载</a>`;
+                        results.appendChild(div);
+                      },fmt,quality);
+                    };img2.src=e2.target.result;
+                  };reader2.readAsDataURL(f);
+                });
+                showToast('转换完成');
+              }
+            },fmt,quality);
+          };img.src=e.target.result;
+        };reader.readAsDataURL(file);
+      });
+    };
+    function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000)}
+  })();
+  </script>
+</body>
+</html>

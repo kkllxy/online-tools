@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="纯前端在线工具集合 - 图片处理、文本编码、设计工具、实用工具、开发者工具，打开即用">
+  <title>在线工具集 | Online Toolbox</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-primary: #0a0e1a;
+      --bg-secondary: #111827;
+      --bg-card: #1a1f35;
+      --bg-card-hover: #222845;
+      --border-color: rgba(99, 102, 241, 0.2);
+      --border-glow: rgba(99, 102, 241, 0.4);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-start: #6366f1;
+      --accent-end: #a855f7;
+      --accent-hover-start: #818cf8;
+      --accent-hover-end: #c084fc;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --danger: #f87171;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      --shadow-glow: 0 0 30px rgba(99, 102, 241, 0.15);
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --nav-height: 64px;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Animated background */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 10%, rgba(99, 102, 241, 0.08) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 80% 90%, rgba(168, 85, 247, 0.06) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 40% at 50% 50%, rgba(52, 211, 153, 0.03) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+      animation: bgShift 20s ease-in-out infinite alternate;
+    }
+
+    @keyframes bgShift {
+      0% { opacity: 1; }
+      50% { opacity: 0.7; }
+      100% { opacity: 1; }
+    }
+
+    /* ─── Top Nav Bar ─────────────────────────────── */
+    .top-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--nav-height);
+      background: rgba(10, 14, 26, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-color);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+    }
+
+    .nav-brand {
+      font-size: 1.15rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-decoration: none;
+      margin-right: 32px;
+      white-space: nowrap;
+    }
+
+    .nav-items {
+      display: flex;
+      gap: 4px;
+      list-style: none;
+      flex: 1;
+      overflow: visible;
+    }
+
+    .nav-category {
+      position: relative;
+    }
+
+    .nav-category-btn {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      font-family: inherit;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: var(--transition);
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-category-btn:hover,
+    .nav-category-btn.active {
+      background: rgba(99, 102, 241, 0.1);
+      color: var(--text-primary);
+    }
+
+    .nav-dropdown {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      min-width: 220px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow), var(--shadow-glow);
+      padding: 8px;
+      padding-top: 16px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-8px);
+      transition: all 0.25s ease;
+      z-index: 200;
+    }
+
+    /* Bridge the gap between button and dropdown for hover */
+    .nav-dropdown::before {
+      content: '';
+      position: absolute;
+      top: -8px;
+      left: 0;
+      right: 0;
+      height: 16px;
+      background: transparent;
+    }
+
+    .nav-category:hover .nav-dropdown,
+    .nav-category.open .nav-dropdown {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .nav-dropdown a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.88rem;
+      border-radius: 8px;
+      transition: var(--transition);
+    }
+
+    .nav-dropdown a:hover {
+      background: rgba(99, 102, 241, 0.1);
+      color: var(--text-primary);
+    }
+
+    .nav-dropdown .tool-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: rgba(99, 102, 241, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    /* Mobile hamburger */
+    .nav-toggle {
+      display: none;
+      background: none;
+      border: none;
+      color: var(--text-primary);
+      font-size: 1.5rem;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    @media (max-width: 768px) {
+      .nav-toggle { display: block; }
+      .nav-items {
+        display: none;
+        position: fixed;
+        top: var(--nav-height);
+        left: 0; right: 0;
+        bottom: 0;
+        background: rgba(10, 14, 26, 0.97);
+        flex-direction: column;
+        padding: 16px;
+        gap: 0;
+        overflow-y: auto;
+      }
+      .nav-items.open { display: flex; }
+      .nav-dropdown {
+        position: static;
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+        box-shadow: none;
+        background: transparent;
+        border: none;
+        padding: 0 0 0 16px;
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.3s ease;
+      }
+      .nav-category.open .nav-dropdown {
+        max-height: 600px;
+      }
+    }
+
+    /* ─── Main Content ─────────────────────────────── */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: calc(var(--nav-height) + 32px) 24px 40px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      margin-bottom: 56px;
+      animation: fadeInDown 0.6s ease-out;
+    }
+
+    .hero h1 {
+      font-size: 3rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent-start), var(--accent-end), var(--success));
+      background-size: 200% 200%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 12px;
+      letter-spacing: -1px;
+      animation: gradientMove 4s ease-in-out infinite alternate;
+    }
+
+    @keyframes gradientMove {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 100% 50%; }
+    }
+
+    .hero p {
+      color: var(--text-secondary);
+      font-size: 1.15rem;
+      font-weight: 300;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .hero .badge-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 16px;
+      background: rgba(99, 102, 241, 0.08);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    /* Category Section */
+    .category-section {
+      margin-bottom: 48px;
+      animation: fadeInUp 0.5s ease-out;
+    }
+
+    .category-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .category-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+
+    .cat-media .category-icon { background: linear-gradient(135deg, #6366f1, #818cf8); }
+    .cat-text .category-icon { background: linear-gradient(135deg, #059669, #34d399); }
+    .cat-design .category-icon { background: linear-gradient(135deg, #d946ef, #f0abfc); }
+    .cat-util .category-icon { background: linear-gradient(135deg, #f59e0b, #fbbf24); }
+    .cat-dev .category-icon { background: linear-gradient(135deg, #0ea5e9, #7dd3fc); }
+
+    .category-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .category-count {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      background: rgba(99, 102, 241, 0.08);
+      padding: 2px 10px;
+      border-radius: 12px;
+      margin-left: auto;
+    }
+
+    /* Tool Card Grid */
+    .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 20px;
+    }
+
+    .tool-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 24px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      text-decoration: none;
+      color: inherit;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tool-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent-start), var(--accent-end));
+      opacity: 0;
+      transition: var(--transition);
+    }
+
+    .tool-card:hover {
+      border-color: var(--border-glow);
+      box-shadow: var(--shadow), var(--shadow-glow);
+      transform: translateY(-4px);
+    }
+
+    .tool-card:hover::before {
+      opacity: 1;
+    }
+
+    .tool-card-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(99,102,241,0.15), rgba(168,85,247,0.15));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      flex-shrink: 0;
+      transition: var(--transition);
+    }
+
+    .tool-card:hover .tool-card-icon {
+      transform: scale(1.1) rotate(-5deg);
+    }
+
+    .tool-card-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .tool-card-name {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--text-primary);
+    }
+
+    .tool-card-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .tool-card-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+
+    .badge-ready {
+      background: rgba(52, 211, 153, 0.15);
+      color: var(--success);
+    }
+
+    .badge-coming {
+      background: rgba(251, 191, 36, 0.15);
+      color: var(--warning);
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      padding: 48px 0 24px;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      border-top: 1px solid var(--border-color);
+      margin-top: 24px;
+    }
+
+    .footer a {
+      color: var(--accent-start);
+      text-decoration: none;
+    }
+
+    .footer a:hover {
+      text-decoration: underline;
+    }
+
+    /* Animations */
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeInOnly {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg-primary); }
+    ::-webkit-scrollbar-thumb { background: var(--bg-card); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--bg-card-hover); }
+
+    /* Stagger animations */
+    .category-section:nth-child(2) { animation-delay: 0.1s; }
+    .category-section:nth-child(3) { animation-delay: 0.2s; }
+    .category-section:nth-child(4) { animation-delay: 0.3s; }
+    .category-section:nth-child(5) { animation-delay: 0.4s; }
+    .category-section:nth-child(6) { animation-delay: 0.5s; }
+
+    @media (max-width: 640px) {
+      .hero h1 { font-size: 2rem; }
+      .hero p { font-size: 1rem; }
+      .tool-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Nav Bar -->
+  <nav class="top-nav">
+    <a href="index.html" class="nav-brand">🧰 在线工具集</a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="菜单">☰</button>
+    <ul class="nav-items" id="nav-items">
+      <li class="nav-category">
+        <button class="nav-category-btn">🖼️ 图片/媒体</button>
+        <div class="nav-dropdown">
+          <a href="tools/photo-compress.html"><span class="tool-icon">📸</span> 照片压缩</a>
+          <a href="tools/image-converter.html"><span class="tool-icon">🔄</span> 格式转换</a>
+          <a href="tools/image-collage.html"><span class="tool-icon">🧩</span> 图片拼接</a>
+          <a href="tools/image-watermark.html"><span class="tool-icon">💧</span> 图片加水印</a>
+          <a href="tools/gif-maker.html"><span class="tool-icon">🎞️</span> GIF 制作</a>
+          <a href="tools/image-crop.html"><span class="tool-icon">✂️</span> 裁剪圆角</a>
+          <a href="tools/favicon-generator.html"><span class="tool-icon">⭐</span> Favicon 生成</a>
+        </div>
+      </li>
+      <li class="nav-category">
+        <button class="nav-category-btn">📝 文本/编码</button>
+        <div class="nav-dropdown">
+          <a href="tools/markdown-editor.html"><span class="tool-icon">📝</span> Markdown 编辑器</a>
+          <a href="tools/json-formatter.html"><span class="tool-icon">📋</span> JSON 格式化</a>
+          <a href="tools/base64-codec.html"><span class="tool-icon">🔐</span> Base64 编解码</a>
+          <a href="tools/regex-tester.html"><span class="tool-icon">🔍</span> 正则测试</a>
+          <a href="tools/text-diff.html"><span class="tool-icon">📊</span> 文本对比</a>
+        </div>
+      </li>
+      <li class="nav-category">
+        <button class="nav-category-btn">🎨 设计/创意</button>
+        <div class="nav-dropdown">
+          <a href="tools/color-palette.html"><span class="tool-icon">🎨</span> 配色方案</a>
+          <a href="tools/css-gradient.html"><span class="tool-icon">🌈</span> CSS 渐变</a>
+          <a href="tools/svg-editor.html"><span class="tool-icon">✏️</span> SVG 编辑器</a>
+          <a href="tools/qrcode-generator.html"><span class="tool-icon">📱</span> 二维码生成</a>
+        </div>
+      </li>
+      <li class="nav-category">
+        <button class="nav-category-btn">🔧 实用工具</button>
+        <div class="nav-dropdown">
+          <a href="tools/password-generator.html"><span class="tool-icon">🔑</span> 密码生成</a>
+          <a href="tools/timestamp-converter.html"><span class="tool-icon">⏰</span> 时间戳转换</a>
+          <a href="tools/unit-converter.html"><span class="tool-icon">📏</span> 单位换算</a>
+          <a href="tools/pomodoro-timer.html"><span class="tool-icon">🍅</span> 番茄钟</a>
+          <a href="tools/ledger.html"><span class="tool-icon">💰</span> 记账本</a>
+        </div>
+      </li>
+      <li class="nav-category">
+        <button class="nav-category-btn">💡 开发者工具</button>
+        <div class="nav-dropdown">
+          <a href="tools/code-playground.html"><span class="tool-icon">💻</span> 在线编辑器</a>
+          <a href="tools/color-picker.html"><span class="tool-icon">🎯</span> 颜色选择器</a>
+          <a href="tools/lorem-ipsum.html"><span class="tool-icon">📄</span> Lorem Ipsum</a>
+          <a href="tools/cron-parser.html"><span class="tool-icon">⏱️</span> Cron 解析器</a>
+        </div>
+      </li>
+    </ul>
+  </nav>
+
+  <div class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <h1>🧰 在线工具集</h1>
+      <p>纯前端实现 · 打开即用 · 无需后端 · 数据不离开浏览器</p>
+      <div class="badge-row">
+        <span class="badge">🔒 隐私安全</span>
+        <span class="badge">⚡ 即开即用</span>
+        <span class="badge">📱 响应式设计</span>
+        <span class="badge">🌐 离线可用</span>
+      </div>
+    </section>
+
+    <!-- 🖼️ 图片/媒体类 -->
+    <section class="category-section cat-media" style="animation-delay: 0.1s">
+      <div class="category-header">
+        <div class="category-icon">🖼️</div>
+        <h2 class="category-title">图片 / 媒体</h2>
+        <span class="category-count">7 个工具</span>
+      </div>
+      <div class="tool-grid">
+        <a href="tools/photo-compress.html" class="tool-card" id="tool-photo-compress">
+          <div class="tool-card-icon">📸</div>
+          <div class="tool-card-info">
+            <div class="tool-card-name">照片压缩</div>
+            <div class="tool-card-desc">调整质量、实时预览、一键下载，支持 JPG/PNG/WebP</div>
+          </div>
+          <span class="tool-card-badge badge-ready">可用</span>
+        </a>
+        <a href="tools/image-converter.html" class="tool-card" id="tool-image-converter">
+          <div class="tool-card-icon">🔄</div>
+          <div class="tool-card-info">
+            <div class="tool-card-name">图片格式转换</div>
+            <div class="tool-card-desc">JPG↔PNG↔WebP↔AVIF 互转，浏览器端 Canvas API 完成</div>
+          </div>
+          <span class="tool-card-badge badge-ready">可用</span>
+        </a>
+        <a href="tools/image-collage.html" class="tool-card" id="tool-image-collage">
+          <div class="tool-card-icon">🧩</div>
+          <div class="tool-card-info">
+            <div class="tool-card-name">图片拼接 / 拼图</div>
+            <div class="tool-card-desc">多张图片横拼、竖拼、九宫格，适合做长图</div>
+          </div>
+          <span class="tool-card-badge badge-ready">可用</span>
+        </a>
+        <a href="tools/image-watermark.html" class="tool-card" id="tool-image-watermark">
+          <div class="tool-card-icon">💧</div>
+          <div class="tool-card-info">
+            <div class="tool-card-name">图片加水印</div>
+            <div class="tool-card-desc">文字 / 图片水印，支持透明度、位置、平铺</div>
+          </div>
+          <span class="tool-card-badge badge-ready">可用</span>
+        </a>
+        <a href="tools/gif-maker.html" class="tool-card" id="tool-gif-maker">
+          <div class="tool-card-icon">🎞️</div>
+          <div class="tool-card-info">
+            <div class="tool-card-name">GIF 制作器</div>
+            <div class="tool-card-desc">多帧图片合成 GIF，可调帧率和尺寸</div>
+          </div>
+          <span class="tool-card-badge badge-ready">可用</span>
+        </a>
+        <a href="tools/image-crop.html" class="tool-card" id="tool-image-crop">
+          <div class="tool-card-icon">✂️</div>
+          <div class="tool-card-info">
+            <div class="tool-card-name">图片裁剪 & 圆角</div>
+            <div class="tool-card-desc">自由裁剪、固定比例裁剪、加圆角 / 圆形</div>
+          </div>
+          <span class="tool-card-badge badge-ready">可用</span>
+        </a>
+        <a href="tools/favicon-generator.html" class="tool-card" id="tool-favicon-generator">
+          <div class="tool-card-icon">⭐</div>
+          <div class="tool-card-info">
+            <div class="tool-card-name">Favicon 生成器</div>
+            <div class="tool-card-desc">上传图片一键生成各种尺寸 favicon + 代码片段</div>
+          </div>
+          <span class="tool-card-badge badge-ready">可用</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 📝 文本/编码类 -->
+    <section class="category-section cat-text" style="animation-delay: 0.2s">
+      <div class="category-header">
+        <div class="category-icon">📝</div>
+        <h2 class="category-title">文本 / 编码</h2>
+        <span class="category-count">5 个工具</span>
+      </div>
+      <div class="tool-grid">
+        <a href="tools/markdown-editor.html" class="tool-card" id="tool-markdown-editor">
+          <div class="tool-card-icon">📝</div>
+          <div class="tool-card-info">
+            <div class="tool-card-name">Markdown 编辑器</div>
+            <div class="tool-card-desc">左右分栏实时预览，支持导出 HTML/PDF</div>
+          </div>
+          <span class="tool-card-badge badge-ready">可用</span>
+        </a>
+        <a href="tools/json-formatter.html" class="tool-card" id="tool-json-formatter">
+          <div class="tool-card-icon">📋</div>
+          <div class="tool-card-info">
+            <div class="tool-card-name">JSON 格式化 / 对比</div>
+            <div class="tool-card-desc">美化、压缩、树形浏览、两份 JSON 对比差异</div>
+          </div>
+          <span class="tool-card-badge badge-ready">可用</span>
+        </a>
+        <a href="tools/base64-codec.html" class="tool-card" id="tool-base64-codec">
+          <div class="tool-card-icon">🔐</div>
+          <div class="tool-card-info">
+            <div class="tool-card-name">Base64 编解码</div>
+            <div class="tool-card-desc">文本 / 图片 / 文件的 Base64 编解码</div>
+          </div>
+          <span class="tool-card-badge badge-ready">可用</span>
+        </a>
+        <a href="tools/regex-tester.html" class="tool-card" id="tool-regex-tester">
+          <div class="tool-card-icon">🔍</div>
+          <div class="tool-card-info">
+            <div class="tool-card-name">正则表达式测试器</div>
+            <div class="tool-card-desc">实时高亮匹配，解释正则含义，提供常用模板</div>
+          </div>
+          <span class="tool-card-badge badge-ready">可用</span>
+        </a>
+        <a href="tools/text-diff.html" class="tool-card" id="tool-text-diff">
+          <div class="tool-card-icon">📊</div>
+          <div class="tool-card-info">
+            <div class="tool-card-name">文本差异对比</div>
+            <div class="tool-card-desc">两段文本 diff 对比，类似 Git diff 效果</div>
+          </div>
+          <span class="tool-card-badge badge-ready">可用</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 🎨 设计/创意类 -->
+    <section class="category-section cat-design" style="animation-delay: 0.3s">
+      <div class="category-header">
+        <div class="category-icon">🎨</div>
+        <h2 class="category-title">设计 / 创意</h2>
+        <span class="category-count">4 个工具</span>
+      </div>
+      <div class="tool-grid">
+        <a href="tools/color-palette.html" class="tool-card" id="tool-color-palette">
+          <div class="tool-card-icon">🎨</div>
+          <div class="tool-card-info">
+            <div class="tool-card-name">配色方案生成器</div>
+            <div class="tool-card-desc">随机生成和谐配色，支持导出 CSS 变量</div>
+          </div>
+          <span class="tool-card-badge badge-ready">可用</span>
+        </a>
+        <a href="tools/css-gradient.html" class="tool-card" id="tool-css-gradient">
+          <div class="tool-card-icon">🌈</div>
+          <div class="tool-card-info">
+            <div class="tool-card-name">CSS 渐变生成器</div>
+            <div class="tool-card-desc">可视化调整线性 / 径向渐变，复制 CSS 代码</div>
+          </div>
+          <span class="tool-card-badge badge-ready">可用</span>
+        </a>
+        <a href="tools/svg-editor.html" class="tool-card" id="tool-svg-editor">
+          <div class="tool-card-icon">✏️</div>
+          <div class="tool-card-info">
+            <div class="tool-card-name">SVG 编辑器 / 图标库</div>
+            <div class="tool-card-desc">简单 SVG 编辑 + 常用图标搜索复制</div>
+          </div>
+          <span class="tool-card-badge badge-ready">可用</span>
+        </a>
+        <a href="tools/qrcode-generator.html" class="tool-card" id="tool-qrcode-generator">
+          <div class="tool-card-icon">📱</div>
+          <div class="tool-card-info">
+            <div class="tool-card-name">二维码生成器</div>
+            <div class="tool-card-desc">文字 / 链接生成二维码，可自定义颜色和 Logo</div>
+          </div>
+          <span class="tool-card-badge badge-ready">可用</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 🔧 实用工具类 -->
+    <section class="category-section cat-util" style="animation-delay: 0.4s">
+      <div class="category-header">
+        <div class="category-icon">🔧</div>
+        <h2 class="category-title">实用工具</h2>
+        <span class="category-count">5 个工具</span>
+      </div>
+      <div class="tool-grid">
+        <a href="tools/password-generator.html" class="tool-card" id="tool-password-generator">
+          <div class="tool-card-icon">🔑</div>
+          <div class="tool-card-info">
+            <div class="tool-card-name">密码生成器</div>
+            <div class="tool-card-desc">自定义长度、字符集，检测密码强度</div>
+          </div>
+          <span class="tool-card-badge badge-ready">可用</span>
+        </a>
+        <a href="tools/timestamp-converter.html" class="tool-card" id="tool-timestamp-converter">
+          <div class="tool-card-icon">⏰</div>
+          <div class="tool-card-info">
+            <div class="tool-card-name">时间戳转换</div>
+            <div class="tool-card-desc">Unix 时间戳 ↔ 日期时间互转，时区转换</div>
+          </div>
+          <span class="tool-card-badge badge-ready">可用</span>
+        </a>
+        <a href="tools/unit-converter.html" class="tool-card" id="tool-unit-converter">
+          <div class="tool-card-icon">📏</div>
+          <div class="tool-card-info">
+            <div class="tool-card-name">单位换算器</div>
+            <div class="tool-card-desc">长度、重量、温度、面积、数据存储等单位换算</div>
+          </div>
+          <span class="tool-card-badge badge-ready">可用</span>
+        </a>
+        <a href="tools/pomodoro-timer.html" class="tool-card" id="tool-pomodoro-timer">
+          <div class="tool-card-icon">🍅</div>
+          <div class="tool-card-info">
+            <div class="tool-card-name">番茄钟 / 计时器</div>
+            <div class="tool-card-desc">好看的专注计时工具，支持本地存储统计</div>
+          </div>
+          <span class="tool-card-badge badge-ready">可用</span>
+        </a>
+        <a href="tools/ledger.html" class="tool-card" id="tool-ledger">
+          <div class="tool-card-icon">💰</div>
+          <div class="tool-card-info">
+            <div class="tool-card-name">记账本</div>
+            <div class="tool-card-desc">简易记账，数据存 localStorage，支持导出</div>
+          </div>
+          <span class="tool-card-badge badge-ready">可用</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 💡 开发者工具类 -->
+    <section class="category-section cat-dev" style="animation-delay: 0.5s">
+      <div class="category-header">
+        <div class="category-icon">💡</div>
+        <h2 class="category-title">开发者工具</h2>
+        <span class="category-count">4 个工具</span>
+      </div>
+      <div class="tool-grid">
+        <a href="tools/code-playground.html" class="tool-card" id="tool-code-playground">
+          <div class="tool-card-icon">💻</div>
+          <div class="tool-card-info">
+            <div class="tool-card-name">HTML/CSS/JS 编辑器</div>
+            <div class="tool-card-desc">类似简易版 CodePen，实时预览</div>
+          </div>
+          <span class="tool-card-badge badge-ready">可用</span>
+        </a>
+        <a href="tools/color-picker.html" class="tool-card" id="tool-color-picker">
+          <div class="tool-card-icon">🎯</div>
+          <div class="tool-card-info">
+            <div class="tool-card-name">颜色选择器</div>
+            <div class="tool-card-desc">HEX/RGB/HSL 互转，取色，常用色板</div>
+          </div>
+          <span class="tool-card-badge badge-ready">可用</span>
+        </a>
+        <a href="tools/lorem-ipsum.html" class="tool-card" id="tool-lorem-ipsum">
+          <div class="tool-card-icon">📄</div>
+          <div class="tool-card-info">
+            <div class="tool-card-name">Lorem Ipsum 生成器</div>
+            <div class="tool-card-desc">中英文假文生成，可选段落 / 句子 / 词</div>
+          </div>
+          <span class="tool-card-badge badge-ready">可用</span>
+        </a>
+        <a href="tools/cron-parser.html" class="tool-card" id="tool-cron-parser">
+          <div class="tool-card-icon">⏱️</div>
+          <div class="tool-card-info">
+            <div class="tool-card-name">Cron 表达式解析器</div>
+            <div class="tool-card-desc">可视化编辑 Cron 表达式并解释执行时间</div>
+          </div>
+          <span class="tool-card-badge badge-ready">可用</span>
+        </a>
+      </div>
+    </section>
+
+    <footer class="footer">
+      在线工具集 · 所有处理均在浏览器本地完成，数据不会上传至服务器<br>
+      <a href="https://github.com/kkllxy/aicode-zipjpg" target="_blank">GitHub</a>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // Mobile Nav Toggle
+      const navToggle = document.getElementById('nav-toggle');
+      const navItems = document.getElementById('nav-items');
+      const mobileQuery = window.matchMedia('(max-width: 768px)');
+
+      navToggle.addEventListener('click', () => {
+        navItems.classList.toggle('open');
+        navToggle.textContent = navItems.classList.contains('open') ? '✕' : '☰';
+      });
+
+      // Close all open category dropdowns
+      function closeAllCategories(except) {
+        document.querySelectorAll('.nav-category').forEach(cat => {
+          if (cat !== except) cat.classList.remove('open');
+        });
+      }
+
+      // Category dropdowns: click toggle for ALL viewports
+      document.querySelectorAll('.nav-category-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const cat = btn.parentElement;
+          const isOpen = cat.classList.contains('open');
+          closeAllCategories(cat);
+          cat.classList.toggle('open', !isOpen);
+        });
+      });
+
+      // Click outside to close dropdowns
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.nav-category')) {
+          closeAllCategories();
+        }
+      });
+
+      // Auto-close mobile menu when clicking a nav link
+      document.querySelectorAll('.nav-dropdown a').forEach(link => {
+        link.addEventListener('click', () => {
+          closeAllCategories();
+          if (mobileQuery.matches) {
+            navItems.classList.remove('open');
+            navToggle.textContent = '☰';
+          }
+        });
+      });
+
+      // Stagger animation for tool cards (opacity only to avoid conflicting with hover transform)
+      document.querySelectorAll('.tool-card').forEach((card, i) => {
+        card.style.opacity = '0';
+        card.style.animationDelay = (0.05 * i) + 's';
+        card.style.animation = 'fadeInOnly 0.4s ease-out forwards';
+      });
+    })();
+  </script>
+</body>
+</html>

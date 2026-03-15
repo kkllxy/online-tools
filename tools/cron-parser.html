@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Cron 表达式解析器 - 解析和生成 Cron 表达式，查看下次执行时间">
+  <title>Cron 解析器 | 在线工具集</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}:root{--bg-primary:#0a0e1a;--bg-secondary:#111827;--bg-card:#1a1f35;--border-color:rgba(99,102,241,0.2);--border-glow:rgba(99,102,241,0.4);--text-primary:#f1f5f9;--text-secondary:#94a3b8;--text-muted:#64748b;--accent-start:#6366f1;--accent-end:#a855f7;--success:#34d399;--warning:#fbbf24;--danger:#f87171;--radius:16px;--radius-sm:10px;--shadow:0 8px 32px rgba(0,0,0,0.3);--shadow-glow:0 0 30px rgba(99,102,241,0.15);--transition:all 0.3s cubic-bezier(0.4,0,0.2,1);--nav-height:64px}body{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg-primary);color:var(--text-primary);min-height:100vh;line-height:1.6}body::before{content:'';position:fixed;top:0;left:0;right:0;bottom:0;background:radial-gradient(ellipse 80% 60% at 20% 10%,rgba(99,102,241,0.08) 0%,transparent 60%),radial-gradient(ellipse 60% 50% at 80% 90%,rgba(168,85,247,0.06) 0%,transparent 60%);pointer-events:none;z-index:0}
+    .top-nav{position:fixed;top:0;left:0;right:0;height:var(--nav-height);background:rgba(10,14,26,0.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--border-color);z-index:100;display:flex;align-items:center;padding:0 24px}.nav-brand{font-size:1.15rem;font-weight:700;background:linear-gradient(135deg,var(--accent-start),var(--accent-end));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-decoration:none;margin-right:32px;white-space:nowrap}.nav-items{display:flex;gap:4px;list-style:none;flex:1;overflow:visible}.nav-category{position:relative}.nav-category-btn{background:none;border:none;color:var(--text-secondary);font-size:.88rem;font-family:inherit;padding:8px 14px;border-radius:8px;cursor:pointer;transition:var(--transition);white-space:nowrap;display:flex;align-items:center;gap:6px}.nav-category-btn:hover{background:rgba(99,102,241,0.1);color:var(--text-primary)}.nav-dropdown{position:absolute;top:100%;left:0;min-width:220px;background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-sm);box-shadow:var(--shadow),var(--shadow-glow);padding:8px;opacity:0;visibility:hidden;transform:translateY(-8px);transition:all .25s ease;z-index:200}.nav-category:hover .nav-dropdown,.nav-category.open .nav-dropdown{opacity:1;visibility:visible;transform:translateY(0)}.nav-dropdown a{display:flex;align-items:center;gap:10px;padding:10px 14px;color:var(--text-secondary);text-decoration:none;font-size:.88rem;border-radius:8px;transition:var(--transition)}.nav-dropdown a:hover{background:rgba(99,102,241,0.1);color:var(--text-primary)}.nav-dropdown a.current{background:rgba(99,102,241,0.15);color:var(--accent-start)}.nav-dropdown .tool-icon{width:28px;height:28px;border-radius:6px;background:rgba(99,102,241,0.1);display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0}.nav-toggle{display:none;background:none;border:none;color:var(--text-primary);font-size:1.5rem;cursor:pointer;padding:4px}@media(max-width:768px){.nav-toggle{display:block}.nav-items{display:none;position:fixed;top:var(--nav-height);left:0;right:0;bottom:0;background:rgba(10,14,26,0.97);flex-direction:column;padding:16px;gap:0;overflow-y:auto}.nav-items.open{display:flex}.nav-dropdown{position:static;opacity:1;visibility:visible;transform:none;box-shadow:none;background:transparent;border:none;padding:0 0 0 16px;max-height:0;overflow:hidden;transition:max-height .3s ease}.nav-category.open .nav-dropdown{max-height:600px}}
+    .container{max-width:800px;margin:0 auto;padding:calc(var(--nav-height) + 32px) 24px 40px;position:relative;z-index:1}
+    .page-header{text-align:center;margin-bottom:24px}.page-header h1{font-size:2rem;font-weight:700;background:linear-gradient(135deg,var(--accent-start),var(--accent-end));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:8px}.page-header p{color:var(--text-secondary);font-size:.95rem}
+    .card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+    .cron-input{display:flex;gap:8px;align-items:center;margin-bottom:16px;flex-wrap:wrap}
+    .cron-input input{flex:1;min-width:200px;background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:8px;color:var(--text-primary);font-family:'Courier New',monospace;font-size:1.1rem;padding:12px 16px;outline:none;text-align:center;letter-spacing:2px;transition:var(--transition)}.cron-input input:focus{border-color:var(--accent-start)}
+    .fields{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:16px}@media(max-width:640px){.fields{grid-template-columns:repeat(3,1fr)}}
+    .field{background:var(--bg-secondary);border-radius:8px;padding:12px;text-align:center}.field .name{font-size:.72rem;color:var(--text-muted);margin-bottom:4px}.field .val{font-family:'Courier New',monospace;font-size:1.2rem;color:var(--accent-start);font-weight:700}.field .desc{font-size:.72rem;color:var(--text-secondary);margin-top:4px}
+    .description{padding:16px;background:var(--bg-secondary);border-radius:8px;font-size:.9rem;color:var(--text-secondary);line-height:1.8;margin-bottom:16px}
+    .presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.preset{padding:6px 14px;background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:20px;color:var(--text-secondary);font-size:.78rem;cursor:pointer;transition:var(--transition);font-family:inherit}.preset:hover{border-color:var(--border-glow);color:var(--text-primary)}
+    .schedule{padding:12px 16px;background:var(--bg-secondary);border-radius:8px;font-size:.82rem;color:var(--text-muted)}.schedule .time{color:var(--success);font-family:'Courier New',monospace;font-weight:600}
+    .toast{position:fixed;bottom:24px;right:24px;padding:12px 24px;background:var(--success);color:#000;border-radius:8px;font-size:.88rem;font-weight:600;opacity:0;transform:translateY(10px);transition:all .3s ease;z-index:999;pointer-events:none}.toast.show{opacity:1;transform:translateY(0)}
+    .footer{text-align:center;padding:32px 0 16px;color:var(--text-muted);font-size:.8rem}
+  </style>
+</head>
+<body>
+  <nav class="top-nav"><a href="../index.html" class="nav-brand">🧰 在线工具集</a><button class="nav-toggle" id="nav-toggle" aria-label="菜单">☰</button><ul class="nav-items" id="nav-items"><li class="nav-category"><button class="nav-category-btn">🖼️ 图片/媒体</button><div class="nav-dropdown"><a href="photo-compress.html"><span class="tool-icon">📸</span> 照片压缩</a><a href="image-converter.html"><span class="tool-icon">🔄</span> 格式转换</a><a href="image-collage.html"><span class="tool-icon">🧩</span> 图片拼接</a><a href="image-watermark.html"><span class="tool-icon">💧</span> 图片加水印</a><a href="gif-maker.html"><span class="tool-icon">🎞️</span> GIF 制作</a><a href="image-crop.html"><span class="tool-icon">✂️</span> 裁剪圆角</a><a href="favicon-generator.html"><span class="tool-icon">⭐</span> Favicon 生成</a></div></li><li class="nav-category"><button class="nav-category-btn">📝 文本/编码</button><div class="nav-dropdown"><a href="markdown-editor.html"><span class="tool-icon">📝</span> Markdown 编辑器</a><a href="json-formatter.html"><span class="tool-icon">📋</span> JSON 格式化</a><a href="base64-codec.html"><span class="tool-icon">🔐</span> Base64 编解码</a><a href="regex-tester.html"><span class="tool-icon">🔍</span> 正则测试</a><a href="text-diff.html"><span class="tool-icon">📊</span> 文本对比</a></div></li><li class="nav-category"><button class="nav-category-btn">🎨 设计/创意</button><div class="nav-dropdown"><a href="color-palette.html"><span class="tool-icon">🎨</span> 配色方案</a><a href="css-gradient.html"><span class="tool-icon">🌈</span> CSS 渐变</a><a href="svg-editor.html"><span class="tool-icon">✏️</span> SVG 编辑器</a><a href="qrcode-generator.html"><span class="tool-icon">📱</span> 二维码生成</a></div></li><li class="nav-category"><button class="nav-category-btn">🔧 实用工具</button><div class="nav-dropdown"><a href="password-generator.html"><span class="tool-icon">🔑</span> 密码生成</a><a href="timestamp-converter.html"><span class="tool-icon">⏰</span> 时间戳转换</a><a href="unit-converter.html"><span class="tool-icon">📏</span> 单位换算</a><a href="pomodoro-timer.html"><span class="tool-icon">🍅</span> 番茄钟</a><a href="ledger.html"><span class="tool-icon">💰</span> 记账本</a></div></li><li class="nav-category"><button class="nav-category-btn">💡 开发者工具</button><div class="nav-dropdown"><a href="code-playground.html"><span class="tool-icon">💻</span> 在线编辑器</a><a href="color-picker.html"><span class="tool-icon">🎯</span> 颜色选择器</a><a href="lorem-ipsum.html"><span class="tool-icon">📄</span> Lorem Ipsum</a><a href="cron-parser.html"><span class="tool-icon">⏱️</span> Cron 解析器</a></div></li></ul></nav>
+
+  <div class="container">
+    <div class="page-header"><h1>⏱️ Cron 解析器</h1><p>解析和理解 Cron 表达式，查看运行计划</p></div>
+    <div class="presets">
+      <button class="preset" data-cron="* * * * *">每分钟</button>
+      <button class="preset" data-cron="0 * * * *">每小时</button>
+      <button class="preset" data-cron="0 0 * * *">每天零点</button>
+      <button class="preset" data-cron="0 9 * * 1-5">工作日 9:00</button>
+      <button class="preset" data-cron="0 0 1 * *">每月1号</button>
+      <button class="preset" data-cron="*/5 * * * *">每5分钟</button>
+      <button class="preset" data-cron="0 0 * * 0">每周日</button>
+      <button class="preset" data-cron="30 8,12,18 * * *">8:30/12:30/18:30</button>
+    </div>
+    <div class="card">
+      <div class="cron-input"><input type="text" id="cronInput" value="0 9 * * 1-5" placeholder="分 时 日 月 周"></div>
+      <div class="fields" id="fields"></div>
+      <div class="description" id="description"></div>
+      <div class="schedule" id="schedule"></div>
+    </div>
+    <footer class="footer">在线工具集 · 所有处理均在浏览器本地完成</footer>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script>
+  (() => {
+    const navToggle=document.getElementById('nav-toggle'),navItems=document.getElementById('nav-items');navToggle.addEventListener('click',()=>{navItems.classList.toggle('open');navToggle.textContent=navItems.classList.contains('open')?'✕':'☰'});function closeAllCategories(except){document.querySelectorAll('.nav-category').forEach(c=>{if(c!==except)c.classList.remove('open')})}document.querySelectorAll('.nav-category-btn').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const cat=b.parentElement;const wasOpen=cat.classList.contains('open');closeAllCategories(cat);cat.classList.toggle('open',!wasOpen)}));document.addEventListener('click',e=>{if(!e.target.closest('.nav-category'))closeAllCategories()});document.querySelectorAll('.nav-dropdown a').forEach(a=>a.addEventListener('click',()=>{closeAllCategories();if(window.innerWidth<=768){navItems.classList.remove('open');navToggle.textContent='☰'}}));const cp=location.pathname.split('/').pop();document.querySelectorAll('.nav-dropdown a').forEach(a=>{if(a.getAttribute('href')===cp)a.classList.add('current')});
+
+    const fieldNames=['分钟','小时','日','月','星期'];
+    const fieldRanges=['0-59','0-23','1-31','1-12','0-7'];
+
+    function describePart(val,name,range){
+      if(val==='*') return `每${name}`;
+      if(val.includes('/')) return `每${val.split('/')[1]}${name}`;
+      if(val.includes(',')) return `${name}为 ${val}`;
+      if(val.includes('-')) return `${name}从 ${val.split('-')[0]} 到 ${val.split('-')[1]}`;
+      return `${name}为 ${val}`;
+    }
+
+    function describeCron(parts){
+      if(parts.length!==5) return '❌ 无效表达式（需要5个字段）';
+      const descs=[];
+      const [min,hour,day,month,dow]=parts;
+      if(min==='*'&&hour==='*'&&day==='*'&&month==='*'&&dow==='*') return '🔄 每分钟执行一次';
+      if(min==='0'&&hour==='*'&&day==='*'&&month==='*'&&dow==='*') return '🔄 每小时整点执行';
+      if(min==='0'&&hour==='0'&&day==='*'&&month==='*'&&dow==='*') return '🔄 每天零点执行';
+      const dowNames={0:'周日',1:'周一',2:'周二',3:'周三',4:'周四',5:'周五',6:'周六',7:'周日'};
+      if(dow!=='*'){
+        if(dow.includes('-')){const[a,b]=dow.split('-');descs.push(`${dowNames[a]||dow}到${dowNames[b]||dow}`);}
+        else descs.push(dow.split(',').map(d=>dowNames[d]||d).join('、'));
+      }
+      if(month!=='*') descs.push(`${month}月`);
+      if(day!=='*') descs.push(`${day}日`);
+      if(hour!=='*') descs.push(`${hour.includes('/')?'每'+hour.split('/')[1]+'小时':hour+'时'}`);
+      if(min!=='*') descs.push(`${min.includes('/')?'每'+min.split('/')[1]+'分钟':min+'分'}`);
+      return '🔄 ' + descs.join(' ') + ' 执行';
+    }
+
+    function getNextRuns(parts, count=5){
+      if(parts.length!==5) return [];
+      const now=new Date();const results=[];
+      const d=new Date(now);d.setSeconds(0);d.setMilliseconds(0);d.setMinutes(d.getMinutes()+1);
+      function matches(val,num){
+        if(val==='*') return true;
+        if(val.includes('/')){const[start,step]=val.split('/');const s=start==='*'?0:parseInt(start);return num>=s&&(num-s)%parseInt(step)===0;}
+        if(val.includes(',')) return val.split(',').map(Number).includes(num);
+        if(val.includes('-')){const[a,b]=val.split('-').map(Number);return num>=a&&num<=b;}
+        return parseInt(val)===num;
+      }
+      let safety=0;
+      while(results.length<count&&safety<525600){
+        const dow=d.getDay();
+        if(matches(parts[4],dow)&&matches(parts[3],d.getMonth()+1)&&matches(parts[2],d.getDate())&&matches(parts[1],d.getHours())&&matches(parts[0],d.getMinutes())){
+          results.push(new Date(d));
+        }
+        d.setMinutes(d.getMinutes()+1);safety++;
+      }
+      return results;
+    }
+
+    function parse(){
+      const val=document.getElementById('cronInput').value.trim();
+      const parts=val.split(/\s+/);
+      document.getElementById('fields').innerHTML=parts.slice(0,5).map((p,i)=>`<div class="field"><div class="name">${fieldNames[i]||''}</div><div class="val">${p}</div><div class="desc">${fieldRanges[i]||''}</div></div>`).join('');
+      document.getElementById('description').innerHTML=describeCron(parts);
+      const runs=getNextRuns(parts);
+      document.getElementById('schedule').innerHTML=runs.length?'<div style="margin-bottom:6px;font-weight:600;color:var(--text-secondary)">📅 接下来5次执行:</div>'+runs.map(d=>`<div class="time">${d.toLocaleString('zh-CN')}</div>`).join(''):'无法计算执行时间';
+    }
+
+    document.getElementById('cronInput').addEventListener('input',parse);
+    document.querySelectorAll('.preset').forEach(b=>b.addEventListener('click',function(){document.getElementById('cronInput').value=this.dataset.cron;parse();}));
+    parse();
+    function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000)}
+  })();
+  </script>
+</body>
+</html>

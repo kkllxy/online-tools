@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Lorem Ipsum 文本生成器 - 生成占位文本，支持中英文">
+  <title>Lorem Ipsum 生成器 | 在线工具集</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}:root{--bg-primary:#0a0e1a;--bg-secondary:#111827;--bg-card:#1a1f35;--border-color:rgba(99,102,241,0.2);--border-glow:rgba(99,102,241,0.4);--text-primary:#f1f5f9;--text-secondary:#94a3b8;--text-muted:#64748b;--accent-start:#6366f1;--accent-end:#a855f7;--success:#34d399;--radius:16px;--radius-sm:10px;--shadow:0 8px 32px rgba(0,0,0,0.3);--shadow-glow:0 0 30px rgba(99,102,241,0.15);--transition:all 0.3s cubic-bezier(0.4,0,0.2,1);--nav-height:64px}body{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg-primary);color:var(--text-primary);min-height:100vh;line-height:1.6}body::before{content:'';position:fixed;top:0;left:0;right:0;bottom:0;background:radial-gradient(ellipse 80% 60% at 20% 10%,rgba(99,102,241,0.08) 0%,transparent 60%),radial-gradient(ellipse 60% 50% at 80% 90%,rgba(168,85,247,0.06) 0%,transparent 60%);pointer-events:none;z-index:0}
+    .top-nav{position:fixed;top:0;left:0;right:0;height:var(--nav-height);background:rgba(10,14,26,0.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--border-color);z-index:100;display:flex;align-items:center;padding:0 24px}.nav-brand{font-size:1.15rem;font-weight:700;background:linear-gradient(135deg,var(--accent-start),var(--accent-end));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-decoration:none;margin-right:32px;white-space:nowrap}.nav-items{display:flex;gap:4px;list-style:none;flex:1;overflow:visible}.nav-category{position:relative}.nav-category-btn{background:none;border:none;color:var(--text-secondary);font-size:.88rem;font-family:inherit;padding:8px 14px;border-radius:8px;cursor:pointer;transition:var(--transition);white-space:nowrap;display:flex;align-items:center;gap:6px}.nav-category-btn:hover{background:rgba(99,102,241,0.1);color:var(--text-primary)}.nav-dropdown{position:absolute;top:100%;left:0;min-width:220px;background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-sm);box-shadow:var(--shadow),var(--shadow-glow);padding:8px;opacity:0;visibility:hidden;transform:translateY(-8px);transition:all .25s ease;z-index:200}.nav-category:hover .nav-dropdown,.nav-category.open .nav-dropdown{opacity:1;visibility:visible;transform:translateY(0)}.nav-dropdown a{display:flex;align-items:center;gap:10px;padding:10px 14px;color:var(--text-secondary);text-decoration:none;font-size:.88rem;border-radius:8px;transition:var(--transition)}.nav-dropdown a:hover{background:rgba(99,102,241,0.1);color:var(--text-primary)}.nav-dropdown a.current{background:rgba(99,102,241,0.15);color:var(--accent-start)}.nav-dropdown .tool-icon{width:28px;height:28px;border-radius:6px;background:rgba(99,102,241,0.1);display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0}.nav-toggle{display:none;background:none;border:none;color:var(--text-primary);font-size:1.5rem;cursor:pointer;padding:4px}@media(max-width:768px){.nav-toggle{display:block}.nav-items{display:none;position:fixed;top:var(--nav-height);left:0;right:0;bottom:0;background:rgba(10,14,26,0.97);flex-direction:column;padding:16px;gap:0;overflow-y:auto}.nav-items.open{display:flex}.nav-dropdown{position:static;opacity:1;visibility:visible;transform:none;box-shadow:none;background:transparent;border:none;padding:0 0 0 16px;max-height:0;overflow:hidden;transition:max-height .3s ease}.nav-category.open .nav-dropdown{max-height:600px}}
+    .container{max-width:800px;margin:0 auto;padding:calc(var(--nav-height) + 32px) 24px 40px;position:relative;z-index:1}
+    .page-header{text-align:center;margin-bottom:24px}.page-header h1{font-size:2rem;font-weight:700;background:linear-gradient(135deg,var(--accent-start),var(--accent-end));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:8px}.page-header p{color:var(--text-secondary);font-size:.95rem}
+    .card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius);padding:20px;margin-bottom:20px}
+    .controls{display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+    .form-group{display:flex;align-items:center;gap:6px}.form-group label{font-size:.82rem;color:var(--text-muted);white-space:nowrap}.form-group input,.form-group select{background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:8px;color:var(--text-primary);padding:8px 12px;font-family:inherit;font-size:.85rem;outline:none;width:80px}.form-group select{width:auto}
+    .btn{padding:8px 18px;border:none;border-radius:8px;font-family:inherit;font-size:.85rem;cursor:pointer;transition:var(--transition);display:inline-flex;align-items:center;gap:6px}.btn-primary{background:linear-gradient(135deg,var(--accent-start),var(--accent-end));color:#fff}.btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 15px rgba(99,102,241,0.4)}.btn-sm{background:var(--bg-secondary);border:1px solid var(--border-color);color:var(--text-secondary)}.btn-sm:hover{border-color:var(--border-glow);color:var(--text-primary)}
+    .output{background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:var(--radius-sm);padding:16px;font-size:.9rem;line-height:1.8;color:var(--text-secondary);max-height:500px;overflow-y:auto;white-space:pre-wrap}
+    .stats{display:flex;gap:16px;margin-top:12px;font-size:.78rem;color:var(--text-muted)}
+    .toast{position:fixed;bottom:24px;right:24px;padding:12px 24px;background:var(--success);color:#000;border-radius:8px;font-size:.88rem;font-weight:600;opacity:0;transform:translateY(10px);transition:all .3s ease;z-index:999;pointer-events:none}.toast.show{opacity:1;transform:translateY(0)}
+    .footer{text-align:center;padding:32px 0 16px;color:var(--text-muted);font-size:.8rem}
+  </style>
+</head>
+<body>
+  <nav class="top-nav"><a href="../index.html" class="nav-brand">🧰 在线工具集</a><button class="nav-toggle" id="nav-toggle" aria-label="菜单">☰</button><ul class="nav-items" id="nav-items"><li class="nav-category"><button class="nav-category-btn">🖼️ 图片/媒体</button><div class="nav-dropdown"><a href="photo-compress.html"><span class="tool-icon">📸</span> 照片压缩</a><a href="image-converter.html"><span class="tool-icon">🔄</span> 格式转换</a><a href="image-collage.html"><span class="tool-icon">🧩</span> 图片拼接</a><a href="image-watermark.html"><span class="tool-icon">💧</span> 图片加水印</a><a href="gif-maker.html"><span class="tool-icon">🎞️</span> GIF 制作</a><a href="image-crop.html"><span class="tool-icon">✂️</span> 裁剪圆角</a><a href="favicon-generator.html"><span class="tool-icon">⭐</span> Favicon 生成</a></div></li><li class="nav-category"><button class="nav-category-btn">📝 文本/编码</button><div class="nav-dropdown"><a href="markdown-editor.html"><span class="tool-icon">📝</span> Markdown 编辑器</a><a href="json-formatter.html"><span class="tool-icon">📋</span> JSON 格式化</a><a href="base64-codec.html"><span class="tool-icon">🔐</span> Base64 编解码</a><a href="regex-tester.html"><span class="tool-icon">🔍</span> 正则测试</a><a href="text-diff.html"><span class="tool-icon">📊</span> 文本对比</a></div></li><li class="nav-category"><button class="nav-category-btn">🎨 设计/创意</button><div class="nav-dropdown"><a href="color-palette.html"><span class="tool-icon">🎨</span> 配色方案</a><a href="css-gradient.html"><span class="tool-icon">🌈</span> CSS 渐变</a><a href="svg-editor.html"><span class="tool-icon">✏️</span> SVG 编辑器</a><a href="qrcode-generator.html"><span class="tool-icon">📱</span> 二维码生成</a></div></li><li class="nav-category"><button class="nav-category-btn">🔧 实用工具</button><div class="nav-dropdown"><a href="password-generator.html"><span class="tool-icon">🔑</span> 密码生成</a><a href="timestamp-converter.html"><span class="tool-icon">⏰</span> 时间戳转换</a><a href="unit-converter.html"><span class="tool-icon">📏</span> 单位换算</a><a href="pomodoro-timer.html"><span class="tool-icon">🍅</span> 番茄钟</a><a href="ledger.html"><span class="tool-icon">💰</span> 记账本</a></div></li><li class="nav-category"><button class="nav-category-btn">💡 开发者工具</button><div class="nav-dropdown"><a href="code-playground.html"><span class="tool-icon">💻</span> 在线编辑器</a><a href="color-picker.html"><span class="tool-icon">🎯</span> 颜色选择器</a><a href="lorem-ipsum.html"><span class="tool-icon">📄</span> Lorem Ipsum</a><a href="cron-parser.html"><span class="tool-icon">⏱️</span> Cron 解析器</a></div></li></ul></nav>
+
+  <div class="container">
+    <div class="page-header"><h1>📄 Lorem Ipsum 生成器</h1><p>生成占位文本，支持中文和英文</p></div>
+    <div class="card">
+      <div class="controls">
+        <div class="form-group"><label>数量</label><input type="number" id="count" value="3" min="1" max="50"></div>
+        <div class="form-group"><label>单位</label><select id="unit"><option value="paragraphs">段落</option><option value="sentences">句子</option><option value="words">单词</option></select></div>
+        <div class="form-group"><label>语言</label><select id="lang"><option value="en">English</option><option value="zh">中文</option><option value="mix">混合</option></select></div>
+        <button class="btn btn-primary" onclick="generate()">🔄 生成</button>
+        <button class="btn btn-sm" onclick="copyText()">📋 复制</button>
+      </div>
+      <div class="output" id="output">点击"生成"来获取占位文本</div>
+      <div class="stats"><span id="statWords">0 词</span><span id="statChars">0 字符</span><span id="statPara">0 段</span></div>
+    </div>
+    <footer class="footer">在线工具集 · 所有处理均在浏览器本地完成</footer>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script>
+  (() => {
+    const navToggle=document.getElementById('nav-toggle'),navItems=document.getElementById('nav-items');navToggle.addEventListener('click',()=>{navItems.classList.toggle('open');navToggle.textContent=navItems.classList.contains('open')?'✕':'☰'});function closeAllCategories(except){document.querySelectorAll('.nav-category').forEach(c=>{if(c!==except)c.classList.remove('open')})}document.querySelectorAll('.nav-category-btn').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const cat=b.parentElement;const wasOpen=cat.classList.contains('open');closeAllCategories(cat);cat.classList.toggle('open',!wasOpen)}));document.addEventListener('click',e=>{if(!e.target.closest('.nav-category'))closeAllCategories()});document.querySelectorAll('.nav-dropdown a').forEach(a=>a.addEventListener('click',()=>{closeAllCategories();if(window.innerWidth<=768){navItems.classList.remove('open');navToggle.textContent='☰'}}));const cp=location.pathname.split('/').pop();document.querySelectorAll('.nav-dropdown a').forEach(a=>{if(a.getAttribute('href')===cp)a.classList.add('current')});
+
+    const enSentences=['Lorem ipsum dolor sit amet, consectetur adipiscing elit.','Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.','Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.','Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore.','Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia.','Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit.','Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet.','Consectetur, adipisci velit, sed quia non numquam eius modi tempora incidunt.','Ut labore et dolore magnam aliquam quaerat voluptatem.','Quis autem vel eum iure reprehenderit qui in ea voluptate velit esse.','At vero eos et accusamus et iusto odio dignissimos ducimus.','Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus.','Itaque earum rerum hic tenetur a sapiente delectus.','Nam libero tempore, cum soluta nobis est eligendi optio cumque nihil impedit.','Nulla pariatur excepteur sint occaecat cupidatat non proident.'];
+    const zhSentences=['天地玄黄，宇宙洪荒，日月盈昃，辰宿列张。','前端开发是一门技术与艺术的结合，需要不断学习和实践。','在这个数字化的时代，好的用户界面设计能够极大地提升用户体验。','代码如同建筑的蓝图，每一行都承载着开发者的思考和创意。','响应式设计让网站能够在不同设备上呈现完美的布局和交互。','团队协作是现代软件开发中不可或缺的一部分，沟通效率至关重要。','持续集成和持续部署能够有效降低发布风险，提高交付质量。','设计模式是前人智慧的结晶，合理运用可以让代码更加优雅。','性能优化是一个永恒的话题，从加载速度到渲染效率都需要关注。','技术的发展日新月异，保持好奇心和学习能力是每个开发者的必修课。','简洁的代码不仅易于维护，还能提高开发效率和减少潜在的错误。','开源社区为技术进步提供了巨大的推动力，分享与协作是其核心。'];
+
+    function pick(arr){return arr[Math.floor(Math.random()*arr.length)];}
+    function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+    function genSentence(lang){
+      if(lang==='en') return pick(enSentences);
+      if(lang==='zh') return pick(zhSentences);
+      return Math.random()>0.5?pick(enSentences):pick(zhSentences);
+    }
+    function genParagraph(lang,sentCount){return Array.from({length:sentCount||Math.floor(Math.random()*4)+3},()=>genSentence(lang)).join(' ');}
+
+    window.generate=function(){
+      const count=parseInt(document.getElementById('count').value)||3;
+      const unit=document.getElementById('unit').value;
+      const lang=document.getElementById('lang').value;
+      let text='';
+      if(unit==='paragraphs'){text=Array.from({length:count},()=>genParagraph(lang)).join('\n\n');}
+      else if(unit==='sentences'){text=Array.from({length:count},()=>genSentence(lang)).join(' ');}
+      else{const words=lang==='zh'?'天地玄黄宇宙洪荒日月盈昃辰宿列张寒来暑往秋收冬藏':'Lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua'.split(' ');text=shuffle(words).slice(0,Math.min(count,words.length)).join(lang==='zh'?'':' ');}
+      document.getElementById('output').textContent=text;
+      const words=text.split(/\s+/).filter(Boolean);
+      document.getElementById('statWords').textContent=words.length+' 词';
+      document.getElementById('statChars').textContent=text.length+' 字符';
+      document.getElementById('statPara').textContent=(text.match(/\n\n/g)||[]).length+1+' 段';
+    };
+
+    window.copyText=function(){const t=document.getElementById('output').textContent;if(t)navigator.clipboard.writeText(t).then(()=>showToast('已复制'));};
+    generate();
+    function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000)}
+  })();
+  </script>
+</body>
+</html>

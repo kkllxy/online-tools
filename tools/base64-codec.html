@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Base64 编解码 - 支持文本、图片和文件的 Base64 编解码工具">
+  <title>Base64 编解码 | 在线工具集</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg-primary: #0a0e1a; --bg-secondary: #111827; --bg-card: #1a1f35;
+      --bg-card-hover: #222845;
+      --border-color: rgba(99, 102, 241, 0.2); --border-glow: rgba(99, 102, 241, 0.4);
+      --text-primary: #f1f5f9; --text-secondary: #94a3b8; --text-muted: #64748b;
+      --accent-start: #6366f1; --accent-end: #a855f7;
+      --success: #34d399; --warning: #fbbf24; --danger: #f87171;
+      --radius: 16px; --radius-sm: 10px;
+      --shadow: 0 8px 32px rgba(0, 0, 0, 0.3); --shadow-glow: 0 0 30px rgba(99, 102, 241, 0.15);
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); --nav-height: 64px;
+    }
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg-primary); color: var(--text-primary); min-height: 100vh; line-height: 1.6; }
+    body::before { content: ''; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: radial-gradient(ellipse 80% 60% at 20% 10%, rgba(99, 102, 241, 0.08) 0%, transparent 60%), radial-gradient(ellipse 60% 50% at 80% 90%, rgba(168, 85, 247, 0.06) 0%, transparent 60%); pointer-events: none; z-index: 0; }
+
+    /* Nav */
+    .top-nav { position: fixed; top: 0; left: 0; right: 0; height: var(--nav-height); background: rgba(10, 14, 26, 0.92); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid var(--border-color); z-index: 100; display: flex; align-items: center; padding: 0 24px; }
+    .nav-brand { font-size: 1.15rem; font-weight: 700; background: linear-gradient(135deg, var(--accent-start), var(--accent-end)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; text-decoration: none; margin-right: 32px; white-space: nowrap; }
+    .nav-items { display: flex; gap: 4px; list-style: none; flex: 1; overflow: visible; }
+    .nav-category { position: relative; }
+    .nav-category-btn { background: none; border: none; color: var(--text-secondary); font-size: 0.88rem; font-family: inherit; padding: 8px 14px; border-radius: 8px; cursor: pointer; transition: var(--transition); white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+    .nav-category-btn:hover { background: rgba(99, 102, 241, 0.1); color: var(--text-primary); }
+    .nav-dropdown { position: absolute; top: 100%; left: 0; min-width: 220px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-sm); box-shadow: var(--shadow), var(--shadow-glow); padding: 8px; opacity: 0; visibility: hidden; transform: translateY(-8px); transition: all 0.25s ease; z-index: 200; }
+    .nav-category:hover .nav-dropdown { opacity: 1; visibility: visible; transform: translateY(0); }
+    .nav-dropdown a { display: flex; align-items: center; gap: 10px; padding: 10px 14px; color: var(--text-secondary); text-decoration: none; font-size: 0.88rem; border-radius: 8px; transition: var(--transition); }
+    .nav-dropdown a:hover { background: rgba(99, 102, 241, 0.1); color: var(--text-primary); }
+    .nav-dropdown a.current { background: rgba(99, 102, 241, 0.15); color: var(--accent-start); }
+    .nav-dropdown .tool-icon { width: 28px; height: 28px; border-radius: 6px; background: rgba(99, 102, 241, 0.1); display: flex; align-items: center; justify-content: center; font-size: 0.85rem; flex-shrink: 0; }
+    .nav-toggle { display: none; background: none; border: none; color: var(--text-primary); font-size: 1.5rem; cursor: pointer; padding: 4px; }
+    @media (max-width: 768px) {
+      .nav-toggle { display: block; }
+      .nav-items { display: none; position: fixed; top: var(--nav-height); left: 0; right: 0; bottom: 0; background: rgba(10, 14, 26, 0.97); flex-direction: column; padding: 16px; gap: 0; overflow-y: auto; }
+      .nav-items.open { display: flex; }
+      .nav-dropdown { position: static; opacity: 1; visibility: visible; transform: none; box-shadow: none; background: transparent; border: none; padding: 0 0 0 16px; max-height: 0; overflow: hidden; transition: max-height 0.3s ease; }
+      .nav-category.open .nav-dropdown { max-height: 600px; }
+    }
+
+    .container { max-width: 960px; margin: 0 auto; padding: calc(var(--nav-height) + 32px) 24px 40px; position: relative; z-index: 1; }
+    .page-header { text-align: center; margin-bottom: 32px; }
+    .page-header h1 { font-size: 2rem; font-weight: 700; background: linear-gradient(135deg, var(--accent-start), var(--accent-end)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 8px; }
+    .page-header p { color: var(--text-secondary); font-size: 0.95rem; }
+
+    /* Mode Tabs */
+    .mode-tabs { display: flex; gap: 8px; margin-bottom: 24px; justify-content: center; flex-wrap: wrap; }
+    .mode-tab { padding: 10px 24px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-sm); color: var(--text-secondary); font-size: 0.9rem; cursor: pointer; transition: var(--transition); font-family: inherit; }
+    .mode-tab:hover { border-color: var(--border-glow); color: var(--text-primary); }
+    .mode-tab.active { background: linear-gradient(135deg, var(--accent-start), var(--accent-end)); color: #fff; border-color: transparent; }
+
+    /* Direction toggle */
+    .direction-row { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 20px; }
+    .dir-btn { padding: 8px 20px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-secondary); cursor: pointer; font-family: inherit; font-size: 0.85rem; transition: var(--transition); }
+    .dir-btn.active { background: rgba(99,102,241,0.15); color: var(--accent-start); border-color: var(--accent-start); }
+
+    /* Text areas */
+    .codec-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+    @media (max-width: 640px) { .codec-panel { grid-template-columns: 1fr; } }
+    .panel-box { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius); padding: 16px; }
+    .panel-label { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+    .panel-stats { font-size: 0.75rem; color: var(--text-muted); }
+    .panel-box textarea { width: 100%; height: 200px; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-primary); font-family: 'Courier New', monospace; font-size: 0.85rem; padding: 12px; resize: vertical; outline: none; transition: var(--transition); }
+    .panel-box textarea:focus { border-color: var(--accent-start); box-shadow: 0 0 0 3px rgba(99,102,241,0.1); }
+
+    /* Buttons */
+    .action-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 20px; }
+    .btn { padding: 10px 24px; border: none; border-radius: 8px; font-family: inherit; font-size: 0.88rem; cursor: pointer; transition: var(--transition); display: inline-flex; align-items: center; gap: 6px; }
+    .btn-primary { background: linear-gradient(135deg, var(--accent-start), var(--accent-end)); color: #fff; }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(99,102,241,0.4); }
+    .btn-secondary { background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-secondary); }
+    .btn-secondary:hover { border-color: var(--border-glow); color: var(--text-primary); }
+
+    /* File/Image sections */
+    .upload-area { border: 2px dashed var(--border-color); border-radius: var(--radius); padding: 40px; text-align: center; cursor: pointer; transition: var(--transition); background: var(--bg-card); margin-bottom: 20px; }
+    .upload-area:hover { border-color: var(--accent-start); background: rgba(99,102,241,0.05); }
+    .upload-area .icon { font-size: 3rem; margin-bottom: 12px; }
+    .upload-area p { color: var(--text-secondary); font-size: 0.9rem; }
+    .upload-area input[type="file"] { display: none; }
+
+    .preview-img { max-width: 100%; max-height: 300px; border-radius: 8px; margin: 12px auto; display: block; }
+    .result-box { background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px; font-family: 'Courier New', monospace; font-size: 0.82rem; color: var(--text-primary); word-break: break-all; max-height: 200px; overflow-y: auto; margin-top: 12px; }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .toast { position: fixed; bottom: 24px; right: 24px; padding: 12px 24px; background: var(--success); color: #000; border-radius: 8px; font-size: 0.88rem; font-weight: 600; opacity: 0; transform: translateY(10px); transition: all 0.3s ease; z-index: 999; pointer-events: none; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .footer { text-align: center; padding: 32px 0 16px; color: var(--text-muted); font-size: 0.8rem; }
+  </style>
+</head>
+<body>
+  <nav class="top-nav">
+    <a href="../index.html" class="nav-brand">🧰 在线工具集</a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="菜单">☰</button>
+    <ul class="nav-items" id="nav-items">
+      <li class="nav-category"><button class="nav-category-btn">🖼️ 图片/媒体</button><div class="nav-dropdown"><a href="photo-compress.html"><span class="tool-icon">📸</span> 照片压缩</a><a href="image-converter.html"><span class="tool-icon">🔄</span> 格式转换</a><a href="image-collage.html"><span class="tool-icon">🧩</span> 图片拼接</a><a href="image-watermark.html"><span class="tool-icon">💧</span> 图片加水印</a><a href="gif-maker.html"><span class="tool-icon">🎞️</span> GIF 制作</a><a href="image-crop.html"><span class="tool-icon">✂️</span> 裁剪圆角</a><a href="favicon-generator.html"><span class="tool-icon">⭐</span> Favicon 生成</a></div></li>
+      <li class="nav-category"><button class="nav-category-btn">📝 文本/编码</button><div class="nav-dropdown"><a href="markdown-editor.html"><span class="tool-icon">📝</span> Markdown 编辑器</a><a href="json-formatter.html"><span class="tool-icon">📋</span> JSON 格式化</a><a href="base64-codec.html"><span class="tool-icon">🔐</span> Base64 编解码</a><a href="regex-tester.html"><span class="tool-icon">🔍</span> 正则测试</a><a href="text-diff.html"><span class="tool-icon">📊</span> 文本对比</a></div></li>
+      <li class="nav-category"><button class="nav-category-btn">🎨 设计/创意</button><div class="nav-dropdown"><a href="color-palette.html"><span class="tool-icon">🎨</span> 配色方案</a><a href="css-gradient.html"><span class="tool-icon">🌈</span> CSS 渐变</a><a href="svg-editor.html"><span class="tool-icon">✏️</span> SVG 编辑器</a><a href="qrcode-generator.html"><span class="tool-icon">📱</span> 二维码生成</a></div></li>
+      <li class="nav-category"><button class="nav-category-btn">🔧 实用工具</button><div class="nav-dropdown"><a href="password-generator.html"><span class="tool-icon">🔑</span> 密码生成</a><a href="timestamp-converter.html"><span class="tool-icon">⏰</span> 时间戳转换</a><a href="unit-converter.html"><span class="tool-icon">📏</span> 单位换算</a><a href="pomodoro-timer.html"><span class="tool-icon">🍅</span> 番茄钟</a><a href="ledger.html"><span class="tool-icon">💰</span> 记账本</a></div></li>
+      <li class="nav-category"><button class="nav-category-btn">💡 开发者工具</button><div class="nav-dropdown"><a href="code-playground.html"><span class="tool-icon">💻</span> 在线编辑器</a><a href="color-picker.html"><span class="tool-icon">🎯</span> 颜色选择器</a><a href="lorem-ipsum.html"><span class="tool-icon">📄</span> Lorem Ipsum</a><a href="cron-parser.html"><span class="tool-icon">⏱️</span> Cron 解析器</a></div></li>
+    </ul>
+  </nav>
+
+  <div class="container">
+    <div class="page-header">
+      <h1>🔐 Base64 编解码</h1>
+      <p>支持文本、图片和文件的 Base64 编解码，实时转换</p>
+    </div>
+
+    <div class="mode-tabs">
+      <button class="mode-tab active" data-mode="text">📝 文本</button>
+      <button class="mode-tab" data-mode="image">🖼️ 图片</button>
+      <button class="mode-tab" data-mode="file">📁 文件</button>
+    </div>
+
+    <!-- Text Mode -->
+    <div class="section active" id="sec-text">
+      <div class="direction-row">
+        <button class="dir-btn active" data-dir="encode" id="textEncBtn">编码 (Text → Base64)</button>
+        <button class="dir-btn" data-dir="decode" id="textDecBtn">解码 (Base64 → Text)</button>
+      </div>
+      <div class="codec-panel">
+        <div class="panel-box">
+          <div class="panel-label"><span id="textInputLabel">输入文本</span><span class="panel-stats" id="textInputStats">0 字符 / 0 字节</span></div>
+          <textarea id="textInput" placeholder="在此输入文本..."></textarea>
+        </div>
+        <div class="panel-box">
+          <div class="panel-label"><span id="textOutputLabel">Base64 输出</span><span class="panel-stats" id="textOutputStats">0 字符 / 0 字节</span></div>
+          <textarea id="textOutput" readonly placeholder="转换结果将显示在这里..."></textarea>
+        </div>
+      </div>
+      <div class="action-row">
+        <button class="btn btn-primary" onclick="copyText('textOutput')">📋 复制结果</button>
+        <button class="btn btn-secondary" onclick="clearText()">🗑️ 清空</button>
+      </div>
+    </div>
+
+    <!-- Image Mode -->
+    <div class="section" id="sec-image">
+      <div class="direction-row">
+        <button class="dir-btn active" data-dir="encode" id="imgEncBtn">编码 (图片 → Base64)</button>
+        <button class="dir-btn" data-dir="decode" id="imgDecBtn">解码 (Base64 → 图片)</button>
+      </div>
+      <div id="imgEncodeSection">
+        <div class="upload-area" id="imgUploadArea">
+          <div class="icon">🖼️</div>
+          <p>点击或拖拽上传图片</p>
+          <p style="font-size:0.8rem;color:var(--text-muted);margin-top:8px">支持 JPG / PNG / WebP / GIF / SVG</p>
+          <input type="file" id="imgFileInput" accept="image/*">
+        </div>
+        <img id="imgPreview" class="preview-img" style="display:none">
+        <div id="imgBase64Result" class="result-box" style="display:none"></div>
+        <div class="action-row" id="imgEncActions" style="display:none;margin-top:12px">
+          <button class="btn btn-primary" onclick="copyElement('imgBase64Result')">📋 复制 Base64</button>
+        </div>
+      </div>
+      <div id="imgDecodeSection" style="display:none">
+        <div class="panel-box" style="margin-bottom:16px">
+          <div class="panel-label">粘贴 Base64 Data URL 或 Base64 字符串</div>
+          <textarea id="imgBase64Input" placeholder="data:image/png;base64,iVBOR... 或直接粘贴 Base64 字符串" style="height:120px"></textarea>
+        </div>
+        <img id="imgDecodePreview" class="preview-img" style="display:none">
+        <div class="action-row">
+          <button class="btn btn-primary" onclick="decodeImage()">🔍 预览图片</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- File Mode -->
+    <div class="section" id="sec-file">
+      <div class="direction-row">
+        <button class="dir-btn active" data-dir="encode" id="fileEncBtn">编码 (文件 → Base64)</button>
+        <button class="dir-btn" data-dir="decode" id="fileDecBtn">解码 (Base64 → 文件)</button>
+      </div>
+      <div id="fileEncodeSection">
+        <div class="upload-area" id="fileUploadArea">
+          <div class="icon">📁</div>
+          <p>点击或拖拽上传任意文件</p>
+          <input type="file" id="fileInput">
+        </div>
+        <div id="fileInfo" style="display:none;margin-bottom:12px">
+          <div class="panel-box">
+            <div class="panel-label">文件信息</div>
+            <p id="fileInfoText" style="font-size:0.85rem;color:var(--text-secondary);padding:8px 0"></p>
+          </div>
+        </div>
+        <div id="fileBase64Result" class="result-box" style="display:none"></div>
+        <div class="action-row" id="fileEncActions" style="display:none;margin-top:12px">
+          <button class="btn btn-primary" onclick="copyElement('fileBase64Result')">📋 复制 Base64</button>
+        </div>
+      </div>
+      <div id="fileDecodeSection" style="display:none">
+        <div class="panel-box" style="margin-bottom:16px">
+          <div class="panel-label">粘贴 Base64 字符串</div>
+          <textarea id="fileBase64DecInput" placeholder="粘贴 Base64 编码字符串..." style="height:120px"></textarea>
+        </div>
+        <div class="panel-box" style="margin-bottom:16px">
+          <div class="panel-label">输出文件名</div>
+          <input type="text" id="fileOutputName" value="decoded-file" style="width:100%;background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:8px;color:var(--text-primary);padding:10px;font-family:inherit;outline:none">
+        </div>
+        <div class="action-row">
+          <button class="btn btn-primary" onclick="decodeFile()">💾 下载还原文件</button>
+        </div>
+      </div>
+    </div>
+
+    <footer class="footer">在线工具集 · 所有处理均在浏览器本地完成</footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+  (() => {
+    // Nav
+    const navToggle = document.getElementById('nav-toggle');
+    const navItems = document.getElementById('nav-items');
+    navToggle.addEventListener('click', () => { navItems.classList.toggle('open'); navToggle.textContent = navItems.classList.contains('open') ? '✕' : '☰'; });
+    if (window.innerWidth <= 768) {
+            function closeAllCategories(except) { document.querySelectorAll('.nav-category').forEach(c => { if (c !== except) c.classList.remove('open'); }); }
+      document.querySelectorAll('.nav-category-btn').forEach(btn => { btn.addEventListener('click', e => { e.stopPropagation(); const cat = btn.parentElement; const wasOpen = cat.classList.contains('open'); closeAllCategories(cat); cat.classList.toggle('open', !wasOpen); }); });
+      document.addEventListener('click', e => { if (!e.target.closest('.nav-category')) closeAllCategories(); });
+      document.querySelectorAll('.nav-dropdown a').forEach(a => a.addEventListener('click', () => { closeAllCategories(); if (window.innerWidth <= 768) { navItems.classList.remove('open'); navToggle.textContent = '☰'; } }));
+      document.querySelectorAll('.nav-dropdown a').forEach(a => { a.addEventListener('click', () => { navItems.classList.remove('open'); navToggle.textContent = '☰'; }); });
+    }
+    const currentPage = location.pathname.split('/').pop();
+    document.querySelectorAll('.nav-dropdown a').forEach(a => { if (a.getAttribute('href') === currentPage) a.classList.add('current'); });
+
+    // Mode tabs
+    document.querySelectorAll('.mode-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.getElementById('sec-' + tab.dataset.mode).classList.add('active');
+      });
+    });
+
+    // Text encode/decode
+    let textDir = 'encode';
+    function utf8ByteLength(str) { return new TextEncoder().encode(str).length; }
+    function updateTextStats(el, text) {
+      el.textContent = `${text.length} 字符 / ${utf8ByteLength(text)} 字节`;
+    }
+
+    document.getElementById('textEncBtn').addEventListener('click', function() {
+      textDir = 'encode';
+      this.classList.add('active'); document.getElementById('textDecBtn').classList.remove('active');
+      document.getElementById('textInputLabel').textContent = '输入文本';
+      document.getElementById('textOutputLabel').textContent = 'Base64 输出';
+      document.getElementById('textInput').placeholder = '在此输入文本...';
+      processText();
+    });
+    document.getElementById('textDecBtn').addEventListener('click', function() {
+      textDir = 'decode';
+      this.classList.add('active'); document.getElementById('textEncBtn').classList.remove('active');
+      document.getElementById('textInputLabel').textContent = '输入 Base64';
+      document.getElementById('textOutputLabel').textContent = '解码文本';
+      document.getElementById('textInput').placeholder = '在此输入 Base64 字符串...';
+      processText();
+    });
+
+    function processText() {
+      const input = document.getElementById('textInput').value;
+      const output = document.getElementById('textOutput');
+      updateTextStats(document.getElementById('textInputStats'), input);
+      if (!input) { output.value = ''; updateTextStats(document.getElementById('textOutputStats'), ''); return; }
+      try {
+        if (textDir === 'encode') {
+          const encoded = btoa(unescape(encodeURIComponent(input)));
+          output.value = encoded;
+        } else {
+          const decoded = decodeURIComponent(escape(atob(input.trim())));
+          output.value = decoded;
+        }
+        updateTextStats(document.getElementById('textOutputStats'), output.value);
+      } catch (e) {
+        output.value = '❌ 转换错误: ' + e.message;
+        document.getElementById('textOutputStats').textContent = '';
+      }
+    }
+
+    document.getElementById('textInput').addEventListener('input', processText);
+
+    // Image encode
+    let imgDir = 'encode';
+    document.getElementById('imgEncBtn').addEventListener('click', function() {
+      imgDir = 'encode'; this.classList.add('active'); document.getElementById('imgDecBtn').classList.remove('active');
+      document.getElementById('imgEncodeSection').style.display = ''; document.getElementById('imgDecodeSection').style.display = 'none';
+    });
+    document.getElementById('imgDecBtn').addEventListener('click', function() {
+      imgDir = 'decode'; this.classList.add('active'); document.getElementById('imgEncBtn').classList.remove('active');
+      document.getElementById('imgEncodeSection').style.display = 'none'; document.getElementById('imgDecodeSection').style.display = '';
+    });
+
+    const imgUploadArea = document.getElementById('imgUploadArea');
+    const imgFileInput = document.getElementById('imgFileInput');
+    imgUploadArea.addEventListener('click', () => imgFileInput.click());
+    imgUploadArea.addEventListener('dragover', e => { e.preventDefault(); imgUploadArea.style.borderColor = 'var(--accent-start)'; });
+    imgUploadArea.addEventListener('dragleave', () => { imgUploadArea.style.borderColor = ''; });
+    imgUploadArea.addEventListener('drop', e => { e.preventDefault(); imgUploadArea.style.borderColor = ''; if (e.dataTransfer.files[0]) handleImageFile(e.dataTransfer.files[0]); });
+    imgFileInput.addEventListener('change', () => { if (imgFileInput.files[0]) handleImageFile(imgFileInput.files[0]); });
+
+    function handleImageFile(file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById('imgPreview').src = reader.result;
+        document.getElementById('imgPreview').style.display = 'block';
+        document.getElementById('imgBase64Result').textContent = reader.result;
+        document.getElementById('imgBase64Result').style.display = 'block';
+        document.getElementById('imgEncActions').style.display = 'flex';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // File encode
+    let fileDir = 'encode';
+    document.getElementById('fileEncBtn').addEventListener('click', function() {
+      fileDir = 'encode'; this.classList.add('active'); document.getElementById('fileDecBtn').classList.remove('active');
+      document.getElementById('fileEncodeSection').style.display = ''; document.getElementById('fileDecodeSection').style.display = 'none';
+    });
+    document.getElementById('fileDecBtn').addEventListener('click', function() {
+      fileDir = 'decode'; this.classList.add('active'); document.getElementById('fileEncBtn').classList.remove('active');
+      document.getElementById('fileEncodeSection').style.display = 'none'; document.getElementById('fileDecodeSection').style.display = '';
+    });
+
+    const fileUploadArea = document.getElementById('fileUploadArea');
+    const fileInput = document.getElementById('fileInput');
+    fileUploadArea.addEventListener('click', () => fileInput.click());
+    fileUploadArea.addEventListener('dragover', e => { e.preventDefault(); fileUploadArea.style.borderColor = 'var(--accent-start)'; });
+    fileUploadArea.addEventListener('dragleave', () => { fileUploadArea.style.borderColor = ''; });
+    fileUploadArea.addEventListener('drop', e => { e.preventDefault(); fileUploadArea.style.borderColor = ''; if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); });
+    fileInput.addEventListener('change', () => { if (fileInput.files[0]) handleFile(fileInput.files[0]); });
+
+    function handleFile(file) {
+      document.getElementById('fileInfo').style.display = '';
+      document.getElementById('fileInfoText').textContent = `文件名: ${file.name} | 大小: ${formatSize(file.size)} | 类型: ${file.type || '未知'}`;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const base64 = reader.result.split(',')[1];
+        document.getElementById('fileBase64Result').textContent = base64;
+        document.getElementById('fileBase64Result').style.display = 'block';
+        document.getElementById('fileEncActions').style.display = 'flex';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function formatSize(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB';
+      return (bytes/1024/1024).toFixed(2) + ' MB';
+    }
+
+    // Copy helper
+    window.copyText = function(id) {
+      const text = document.getElementById(id).value;
+      if (!text) return;
+      navigator.clipboard.writeText(text).then(() => showToast('已复制到剪贴板'));
+    };
+    window.copyElement = function(id) {
+      const text = document.getElementById(id).textContent;
+      if (!text) return;
+      navigator.clipboard.writeText(text).then(() => showToast('已复制到剪贴板'));
+    };
+    window.clearText = function() {
+      document.getElementById('textInput').value = '';
+      document.getElementById('textOutput').value = '';
+      document.getElementById('textInputStats').textContent = '0 字符 / 0 字节';
+      document.getElementById('textOutputStats').textContent = '0 字符 / 0 字节';
+    };
+
+    // Image decode
+    window.decodeImage = function() {
+      let b64 = document.getElementById('imgBase64Input').value.trim();
+      if (!b64) return;
+      if (!b64.startsWith('data:')) b64 = 'data:image/png;base64,' + b64;
+      const img = document.getElementById('imgDecodePreview');
+      img.src = b64;
+      img.style.display = 'block';
+      img.onerror = () => { showToast('无法解析图片，请检查 Base64 数据'); img.style.display = 'none'; };
+    };
+
+    // File decode
+    window.decodeFile = function() {
+      const b64 = document.getElementById('fileBase64DecInput').value.trim();
+      if (!b64) return;
+      try {
+        const binary = atob(b64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        const blob = new Blob([bytes]);
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = document.getElementById('fileOutputName').value || 'decoded-file';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('文件已开始下载');
+      } catch (e) {
+        showToast('解码失败: ' + e.message);
+      }
+    };
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2000);
+    }
+  })();
+  </script>
+</body>
+</html>

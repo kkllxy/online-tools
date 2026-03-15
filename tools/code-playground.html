@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="在线代码编辑器 - HTML/CSS/JS 实时预览代码沙盒">
+  <title>在线代码编辑器 | 在线工具集</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}:root{--bg-primary:#0a0e1a;--bg-secondary:#111827;--bg-card:#1a1f35;--border-color:rgba(99,102,241,0.2);--border-glow:rgba(99,102,241,0.4);--text-primary:#f1f5f9;--text-secondary:#94a3b8;--text-muted:#64748b;--accent-start:#6366f1;--accent-end:#a855f7;--success:#34d399;--radius:16px;--radius-sm:10px;--shadow:0 8px 32px rgba(0,0,0,0.3);--shadow-glow:0 0 30px rgba(99,102,241,0.15);--transition:all 0.3s cubic-bezier(0.4,0,0.2,1);--nav-height:64px}body{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg-primary);color:var(--text-primary);min-height:100vh;line-height:1.6;overflow:hidden}body::before{content:'';position:fixed;top:0;left:0;right:0;bottom:0;background:radial-gradient(ellipse 80% 60% at 20% 10%,rgba(99,102,241,0.08) 0%,transparent 60%),radial-gradient(ellipse 60% 50% at 80% 90%,rgba(168,85,247,0.06) 0%,transparent 60%);pointer-events:none;z-index:0}
+    .top-nav{position:fixed;top:0;left:0;right:0;height:var(--nav-height);background:rgba(10,14,26,0.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--border-color);z-index:100;display:flex;align-items:center;padding:0 24px}.nav-brand{font-size:1.15rem;font-weight:700;background:linear-gradient(135deg,var(--accent-start),var(--accent-end));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-decoration:none;margin-right:32px;white-space:nowrap}.nav-items{display:flex;gap:4px;list-style:none;flex:1;overflow:visible}.nav-category{position:relative}.nav-category-btn{background:none;border:none;color:var(--text-secondary);font-size:.88rem;font-family:inherit;padding:8px 14px;border-radius:8px;cursor:pointer;transition:var(--transition);white-space:nowrap;display:flex;align-items:center;gap:6px}.nav-category-btn:hover{background:rgba(99,102,241,0.1);color:var(--text-primary)}.nav-dropdown{position:absolute;top:100%;left:0;min-width:220px;background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-sm);box-shadow:var(--shadow),var(--shadow-glow);padding:8px;opacity:0;visibility:hidden;transform:translateY(-8px);transition:all .25s ease;z-index:200}.nav-category:hover .nav-dropdown,.nav-category.open .nav-dropdown{opacity:1;visibility:visible;transform:translateY(0)}.nav-dropdown a{display:flex;align-items:center;gap:10px;padding:10px 14px;color:var(--text-secondary);text-decoration:none;font-size:.88rem;border-radius:8px;transition:var(--transition)}.nav-dropdown a:hover{background:rgba(99,102,241,0.1);color:var(--text-primary)}.nav-dropdown a.current{background:rgba(99,102,241,0.15);color:var(--accent-start)}.nav-dropdown .tool-icon{width:28px;height:28px;border-radius:6px;background:rgba(99,102,241,0.1);display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0}.nav-toggle{display:none;background:none;border:none;color:var(--text-primary);font-size:1.5rem;cursor:pointer;padding:4px}@media(max-width:768px){.nav-toggle{display:block}.nav-items{display:none;position:fixed;top:var(--nav-height);left:0;right:0;bottom:0;background:rgba(10,14,26,0.97);flex-direction:column;padding:16px;gap:0;overflow-y:auto}.nav-items.open{display:flex}.nav-dropdown{position:static;opacity:1;visibility:visible;transform:none;box-shadow:none;background:transparent;border:none;padding:0 0 0 16px;max-height:0;overflow:hidden;transition:max-height .3s ease}.nav-category.open .nav-dropdown{max-height:600px}}
+    .editor-bar{position:fixed;top:var(--nav-height);left:0;right:0;height:40px;background:var(--bg-secondary);border-bottom:1px solid var(--border-color);display:flex;align-items:center;z-index:50;padding:0 8px;gap:4px}
+    .tab{padding:6px 14px;background:none;border:none;color:var(--text-muted);font-size:.82rem;cursor:pointer;border-radius:6px;transition:var(--transition);font-family:inherit}.tab:hover{background:rgba(99,102,241,0.1);color:var(--text-secondary)}.tab.active{background:var(--bg-card);color:var(--text-primary)}
+    .run-btn{margin-left:auto;padding:6px 16px;background:linear-gradient(135deg,var(--accent-start),var(--accent-end));color:#fff;border:none;border-radius:6px;font-size:.82rem;cursor:pointer;font-family:inherit;transition:var(--transition)}.run-btn:hover{box-shadow:0 2px 10px rgba(99,102,241,0.4)}
+    .workspace{position:fixed;top:calc(var(--nav-height) + 40px);left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr;z-index:1}@media(max-width:768px){.workspace{grid-template-columns:1fr;grid-template-rows:1fr 1fr}}
+    .code-panel{display:flex;flex-direction:column;overflow:hidden;border-right:1px solid var(--border-color)}
+    .code-panel textarea{flex:1;width:100%;background:var(--bg-primary);border:none;color:var(--text-primary);font-family:'Courier New',monospace;font-size:.88rem;padding:12px 16px;outline:none;resize:none;line-height:1.6;tab-size:2;display:none}
+    .code-panel textarea.active{display:block}
+    .preview-panel iframe{width:100%;height:100%;border:none;background:#fff}
+    .toast{position:fixed;bottom:24px;right:24px;padding:12px 24px;background:var(--success);color:#000;border-radius:8px;font-size:.88rem;font-weight:600;opacity:0;transform:translateY(10px);transition:all .3s ease;z-index:999;pointer-events:none}.toast.show{opacity:1;transform:translateY(0)}
+  </style>
+</head>
+<body>
+  <nav class="top-nav"><a href="../index.html" class="nav-brand">🧰 在线工具集</a><button class="nav-toggle" id="nav-toggle" aria-label="菜单">☰</button><ul class="nav-items" id="nav-items"><li class="nav-category"><button class="nav-category-btn">🖼️ 图片/媒体</button><div class="nav-dropdown"><a href="photo-compress.html"><span class="tool-icon">📸</span> 照片压缩</a><a href="image-converter.html"><span class="tool-icon">🔄</span> 格式转换</a><a href="image-collage.html"><span class="tool-icon">🧩</span> 图片拼接</a><a href="image-watermark.html"><span class="tool-icon">💧</span> 图片加水印</a><a href="gif-maker.html"><span class="tool-icon">🎞️</span> GIF 制作</a><a href="image-crop.html"><span class="tool-icon">✂️</span> 裁剪圆角</a><a href="favicon-generator.html"><span class="tool-icon">⭐</span> Favicon 生成</a></div></li><li class="nav-category"><button class="nav-category-btn">📝 文本/编码</button><div class="nav-dropdown"><a href="markdown-editor.html"><span class="tool-icon">📝</span> Markdown 编辑器</a><a href="json-formatter.html"><span class="tool-icon">📋</span> JSON 格式化</a><a href="base64-codec.html"><span class="tool-icon">🔐</span> Base64 编解码</a><a href="regex-tester.html"><span class="tool-icon">🔍</span> 正则测试</a><a href="text-diff.html"><span class="tool-icon">📊</span> 文本对比</a></div></li><li class="nav-category"><button class="nav-category-btn">🎨 设计/创意</button><div class="nav-dropdown"><a href="color-palette.html"><span class="tool-icon">🎨</span> 配色方案</a><a href="css-gradient.html"><span class="tool-icon">🌈</span> CSS 渐变</a><a href="svg-editor.html"><span class="tool-icon">✏️</span> SVG 编辑器</a><a href="qrcode-generator.html"><span class="tool-icon">📱</span> 二维码生成</a></div></li><li class="nav-category"><button class="nav-category-btn">🔧 实用工具</button><div class="nav-dropdown"><a href="password-generator.html"><span class="tool-icon">🔑</span> 密码生成</a><a href="timestamp-converter.html"><span class="tool-icon">⏰</span> 时间戳转换</a><a href="unit-converter.html"><span class="tool-icon">📏</span> 单位换算</a><a href="pomodoro-timer.html"><span class="tool-icon">🍅</span> 番茄钟</a><a href="ledger.html"><span class="tool-icon">💰</span> 记账本</a></div></li><li class="nav-category"><button class="nav-category-btn">💡 开发者工具</button><div class="nav-dropdown"><a href="code-playground.html"><span class="tool-icon">💻</span> 在线编辑器</a><a href="color-picker.html"><span class="tool-icon">🎯</span> 颜色选择器</a><a href="lorem-ipsum.html"><span class="tool-icon">📄</span> Lorem Ipsum</a><a href="cron-parser.html"><span class="tool-icon">⏱️</span> Cron 解析器</a></div></li></ul></nav>
+
+  <div class="editor-bar">
+    <button class="tab active" data-tab="html">HTML</button>
+    <button class="tab" data-tab="css">CSS</button>
+    <button class="tab" data-tab="js">JavaScript</button>
+    <button class="run-btn" onclick="run()">▶ 运行</button>
+  </div>
+
+  <div class="workspace">
+    <div class="code-panel">
+      <textarea class="active" id="htmlCode" spellcheck="false">&lt;h1&gt;Hello, World!&lt;/h1&gt;
+&lt;p&gt;在线代码编辑器 - 实时预览&lt;/p&gt;
+&lt;button onclick="greet()"&gt;点击我&lt;/button&gt;
+&lt;div id="output"&gt;&lt;/div&gt;</textarea>
+      <textarea id="cssCode" spellcheck="false">body {
+  font-family: system-ui;
+  max-width: 600px;
+  margin: 40px auto;
+  padding: 20px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  min-height: 100vh;
+}
+h1 { font-size: 2rem; margin-bottom: 8px; }
+button {
+  padding: 12px 24px;
+  background: white;
+  color: #764ba2;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  cursor: pointer;
+  margin-top: 16px;
+}
+button:hover { transform: scale(1.05); }
+#output { margin-top: 16px; font-size: 1.2rem; }</textarea>
+      <textarea id="jsCode" spellcheck="false">let count = 0;
+function greet() {
+  count++;
+  document.getElementById('output').innerHTML =
+    '🎉 你已点击 ' + count + ' 次！';
+}</textarea>
+    </div>
+    <div class="preview-panel"><iframe id="preview" sandbox="allow-scripts"></iframe></div>
+  </div>
+
+  <script>
+  (() => {
+    const navToggle=document.getElementById('nav-toggle'),navItems=document.getElementById('nav-items');navToggle.addEventListener('click',()=>{navItems.classList.toggle('open');navToggle.textContent=navItems.classList.contains('open')?'✕':'☰'});function closeAllCategories(except){document.querySelectorAll('.nav-category').forEach(c=>{if(c!==except)c.classList.remove('open')})}document.querySelectorAll('.nav-category-btn').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const cat=b.parentElement;const wasOpen=cat.classList.contains('open');closeAllCategories(cat);cat.classList.toggle('open',!wasOpen)}));document.addEventListener('click',e=>{if(!e.target.closest('.nav-category'))closeAllCategories()});document.querySelectorAll('.nav-dropdown a').forEach(a=>a.addEventListener('click',()=>{closeAllCategories();if(window.innerWidth<=768){navItems.classList.remove('open');navToggle.textContent='☰'}}));const cp=location.pathname.split('/').pop();document.querySelectorAll('.nav-dropdown a').forEach(a=>{if(a.getAttribute('href')===cp)a.classList.add('current')});
+
+    document.querySelectorAll('.tab').forEach(tab=>{
+      tab.addEventListener('click',()=>{
+        document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+        tab.classList.add('active');
+        document.querySelectorAll('.code-panel textarea').forEach(t=>t.classList.remove('active'));
+        document.getElementById(tab.dataset.tab+'Code').classList.add('active');
+      });
+    });
+
+    // Tab key support
+    document.querySelectorAll('.code-panel textarea').forEach(ta=>{
+      ta.addEventListener('keydown',e=>{
+        if(e.key==='Tab'){e.preventDefault();const s=ta.selectionStart,end=ta.selectionEnd;ta.value=ta.value.substring(0,s)+'  '+ta.value.substring(end);ta.selectionStart=ta.selectionEnd=s+2;}
+      });
+    });
+
+    window.run = function(){
+      const html=document.getElementById('htmlCode').value;
+      const css=document.getElementById('cssCode').value;
+      const js=document.getElementById('jsCode').value;
+      const doc=`<!DOCTYPE html><html><head><style>${css}</style></head><body>${html}<script>${js}<\/script></body></html>`;
+      const iframe=document.getElementById('preview');
+      iframe.srcdoc=doc;
+    };
+
+    // Auto run on initial load and input
+    let autoRunTimer;
+    document.querySelectorAll('.code-panel textarea').forEach(ta=>{
+      ta.addEventListener('input',()=>{clearTimeout(autoRunTimer);autoRunTimer=setTimeout(run,500);});
+    });
+    run();
+  })();
+  </script>
+</body>
+</html>

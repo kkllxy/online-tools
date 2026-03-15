@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="时间戳转换 - Unix 时间戳与日期时间互转，时区转换">
+  <title>时间戳转换 | 在线工具集</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root { --bg-primary: #0a0e1a; --bg-secondary: #111827; --bg-card: #1a1f35; --border-color: rgba(99, 102, 241, 0.2); --border-glow: rgba(99, 102, 241, 0.4); --text-primary: #f1f5f9; --text-secondary: #94a3b8; --text-muted: #64748b; --accent-start: #6366f1; --accent-end: #a855f7; --success: #34d399; --warning: #fbbf24; --danger: #f87171; --radius: 16px; --radius-sm: 10px; --shadow: 0 8px 32px rgba(0,0,0,0.3); --shadow-glow: 0 0 30px rgba(99,102,241,0.15); --transition: all 0.3s cubic-bezier(0.4,0,0.2,1); --nav-height: 64px; }
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg-primary); color: var(--text-primary); min-height: 100vh; line-height: 1.6; }
+    body::before { content: ''; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: radial-gradient(ellipse 80% 60% at 20% 10%, rgba(99,102,241,0.08) 0%, transparent 60%), radial-gradient(ellipse 60% 50% at 80% 90%, rgba(168,85,247,0.06) 0%, transparent 60%); pointer-events: none; z-index: 0; }
+    .top-nav { position: fixed; top: 0; left: 0; right: 0; height: var(--nav-height); background: rgba(10,14,26,0.92); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid var(--border-color); z-index: 100; display: flex; align-items: center; padding: 0 24px; }
+    .nav-brand { font-size: 1.15rem; font-weight: 700; background: linear-gradient(135deg,var(--accent-start),var(--accent-end)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; text-decoration: none; margin-right: 32px; white-space: nowrap; }
+    .nav-items { display: flex; gap: 4px; list-style: none; flex: 1; overflow: visible; }
+    .nav-category { position: relative; }
+    .nav-category-btn { background: none; border: none; color: var(--text-secondary); font-size: 0.88rem; font-family: inherit; padding: 8px 14px; border-radius: 8px; cursor: pointer; transition: var(--transition); white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+    .nav-category-btn:hover { background: rgba(99,102,241,0.1); color: var(--text-primary); }
+    .nav-dropdown { position: absolute; top: 100%; left: 0; min-width: 220px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-sm); box-shadow: var(--shadow),var(--shadow-glow); padding: 8px; opacity: 0; visibility: hidden; transform: translateY(-8px); transition: all 0.25s ease; z-index: 200; }
+    .nav-category:hover .nav-dropdown { opacity: 1; visibility: visible; transform: translateY(0); }
+    .nav-dropdown a { display: flex; align-items: center; gap: 10px; padding: 10px 14px; color: var(--text-secondary); text-decoration: none; font-size: 0.88rem; border-radius: 8px; transition: var(--transition); }
+    .nav-dropdown a:hover { background: rgba(99,102,241,0.1); color: var(--text-primary); }
+    .nav-dropdown a.current { background: rgba(99,102,241,0.15); color: var(--accent-start); }
+    .nav-dropdown .tool-icon { width: 28px; height: 28px; border-radius: 6px; background: rgba(99,102,241,0.1); display: flex; align-items: center; justify-content: center; font-size: 0.85rem; flex-shrink: 0; }
+    .nav-toggle { display: none; background: none; border: none; color: var(--text-primary); font-size: 1.5rem; cursor: pointer; padding: 4px; }
+    @media (max-width: 768px) { .nav-toggle { display: block; } .nav-items { display: none; position: fixed; top: var(--nav-height); left: 0; right: 0; bottom: 0; background: rgba(10,14,26,0.97); flex-direction: column; padding: 16px; gap: 0; overflow-y: auto; } .nav-items.open { display: flex; } .nav-dropdown { position: static; opacity: 1; visibility: visible; transform: none; box-shadow: none; background: transparent; border: none; padding: 0 0 0 16px; max-height: 0; overflow: hidden; transition: max-height 0.3s ease; } .nav-category.open .nav-dropdown { max-height: 600px; } }
+
+    .container { max-width: 720px; margin: 0 auto; padding: calc(var(--nav-height) + 32px) 24px 40px; position: relative; z-index: 1; }
+    .page-header { text-align: center; margin-bottom: 32px; }
+    .page-header h1 { font-size: 2rem; font-weight: 700; background: linear-gradient(135deg,var(--accent-start),var(--accent-end)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 8px; }
+    .page-header p { color: var(--text-secondary); font-size: 0.95rem; }
+
+    .live-clock { text-align: center; margin-bottom: 28px; }
+    .live-clock .ts { font-family: 'Courier New', monospace; font-size: 2.5rem; font-weight: 700; background: linear-gradient(135deg,var(--accent-start),var(--accent-end)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .live-clock .dt { color: var(--text-secondary); font-size: 0.95rem; margin-top: 4px; }
+
+    .card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius); padding: 24px; margin-bottom: 20px; }
+    .card-title { font-size: 1rem; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+    .form-row { display: flex; gap: 12px; margin-bottom: 16px; align-items: flex-end; flex-wrap: wrap; }
+    .form-group { flex: 1; min-width: 200px; }
+    .form-group label { display: block; font-size: 0.82rem; color: var(--text-muted); margin-bottom: 6px; }
+    .form-group input, .form-group select { width: 100%; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-primary); padding: 10px 14px; font-family: inherit; font-size: 0.9rem; outline: none; transition: var(--transition); }
+    .form-group input:focus { border-color: var(--accent-start); box-shadow: 0 0 0 3px rgba(99,102,241,0.1); }
+
+    .btn { padding: 10px 20px; border: none; border-radius: 8px; font-family: inherit; font-size: 0.88rem; cursor: pointer; transition: var(--transition); display: inline-flex; align-items: center; gap: 6px; }
+    .btn-primary { background: linear-gradient(135deg,var(--accent-start),var(--accent-end)); color: #fff; }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 15px rgba(99,102,241,0.4); }
+    .btn-sm { background: var(--bg-secondary); border: 1px solid var(--border-color); color: var(--text-secondary); padding: 6px 12px; font-size: 0.8rem; }
+    .btn-sm:hover { border-color: var(--border-glow); color: var(--text-primary); }
+
+    .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 640px) { .result-grid { grid-template-columns: 1fr; } }
+    .result-item { background: var(--bg-secondary); border-radius: 8px; padding: 12px 14px; cursor: pointer; transition: var(--transition); }
+    .result-item:hover { background: rgba(99,102,241,0.08); }
+    .result-item .label { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 4px; }
+    .result-item .value { font-family: 'Courier New', monospace; font-size: 0.88rem; color: var(--text-primary); word-break: break-all; }
+
+    .toast { position: fixed; bottom: 24px; right: 24px; padding: 12px 24px; background: var(--success); color: #000; border-radius: 8px; font-size: 0.88rem; font-weight: 600; opacity: 0; transform: translateY(10px); transition: all 0.3s ease; z-index: 999; pointer-events: none; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .footer { text-align: center; padding: 32px 0 16px; color: var(--text-muted); font-size: 0.8rem; }
+  </style>
+</head>
+<body>
+  <nav class="top-nav">
+    <a href="../index.html" class="nav-brand">🧰 在线工具集</a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="菜单">☰</button>
+    <ul class="nav-items" id="nav-items">
+      <li class="nav-category"><button class="nav-category-btn">🖼️ 图片/媒体</button><div class="nav-dropdown"><a href="photo-compress.html"><span class="tool-icon">📸</span> 照片压缩</a><a href="image-converter.html"><span class="tool-icon">🔄</span> 格式转换</a><a href="image-collage.html"><span class="tool-icon">🧩</span> 图片拼接</a><a href="image-watermark.html"><span class="tool-icon">💧</span> 图片加水印</a><a href="gif-maker.html"><span class="tool-icon">🎞️</span> GIF 制作</a><a href="image-crop.html"><span class="tool-icon">✂️</span> 裁剪圆角</a><a href="favicon-generator.html"><span class="tool-icon">⭐</span> Favicon 生成</a></div></li>
+      <li class="nav-category"><button class="nav-category-btn">📝 文本/编码</button><div class="nav-dropdown"><a href="markdown-editor.html"><span class="tool-icon">📝</span> Markdown 编辑器</a><a href="json-formatter.html"><span class="tool-icon">📋</span> JSON 格式化</a><a href="base64-codec.html"><span class="tool-icon">🔐</span> Base64 编解码</a><a href="regex-tester.html"><span class="tool-icon">🔍</span> 正则测试</a><a href="text-diff.html"><span class="tool-icon">📊</span> 文本对比</a></div></li>
+      <li class="nav-category"><button class="nav-category-btn">🎨 设计/创意</button><div class="nav-dropdown"><a href="color-palette.html"><span class="tool-icon">🎨</span> 配色方案</a><a href="css-gradient.html"><span class="tool-icon">🌈</span> CSS 渐变</a><a href="svg-editor.html"><span class="tool-icon">✏️</span> SVG 编辑器</a><a href="qrcode-generator.html"><span class="tool-icon">📱</span> 二维码生成</a></div></li>
+      <li class="nav-category"><button class="nav-category-btn">🔧 实用工具</button><div class="nav-dropdown"><a href="password-generator.html"><span class="tool-icon">🔑</span> 密码生成</a><a href="timestamp-converter.html"><span class="tool-icon">⏰</span> 时间戳转换</a><a href="unit-converter.html"><span class="tool-icon">📏</span> 单位换算</a><a href="pomodoro-timer.html"><span class="tool-icon">🍅</span> 番茄钟</a><a href="ledger.html"><span class="tool-icon">💰</span> 记账本</a></div></li>
+      <li class="nav-category"><button class="nav-category-btn">💡 开发者工具</button><div class="nav-dropdown"><a href="code-playground.html"><span class="tool-icon">💻</span> 在线编辑器</a><a href="color-picker.html"><span class="tool-icon">🎯</span> 颜色选择器</a><a href="lorem-ipsum.html"><span class="tool-icon">📄</span> Lorem Ipsum</a><a href="cron-parser.html"><span class="tool-icon">⏱️</span> Cron 解析器</a></div></li>
+    </ul>
+  </nav>
+
+  <div class="container">
+    <div class="page-header">
+      <h1>⏰ 时间戳转换</h1>
+      <p>Unix 时间戳 ↔ 日期时间互转，时区转换</p>
+    </div>
+
+    <div class="live-clock">
+      <div class="ts" id="liveTs"></div>
+      <div class="dt" id="liveDt"></div>
+    </div>
+
+    <!-- Timestamp → Date -->
+    <div class="card">
+      <div class="card-title">🔢 时间戳 → 日期时间</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Unix 时间戳</label>
+          <input type="text" id="tsInput" placeholder="如 1710489600 或 1710489600000">
+        </div>
+        <div class="form-group" style="flex:0;min-width:auto">
+          <label>&nbsp;</label>
+          <button class="btn btn-primary" onclick="tsToDate()">转换 →</button>
+        </div>
+      </div>
+      <div class="result-grid" id="tsResults" style="display:none"></div>
+    </div>
+
+    <!-- Date → Timestamp -->
+    <div class="card">
+      <div class="card-title">📅 日期时间 → 时间戳</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>日期时间</label>
+          <input type="datetime-local" id="dtInput" step="1">
+        </div>
+        <div class="form-group" style="flex:0;min-width:auto">
+          <label>&nbsp;</label>
+          <button class="btn btn-primary" onclick="dateToTs()">转换 →</button>
+        </div>
+      </div>
+      <div class="result-grid" id="dtResults" style="display:none"></div>
+    </div>
+
+    <!-- Timezone -->
+    <div class="card">
+      <div class="card-title">🌍 时区转换</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>日期时间</label>
+          <input type="datetime-local" id="tzInput" step="1">
+        </div>
+        <div class="form-group">
+          <label>目标时区</label>
+          <select id="tzSelect">
+            <option value="Asia/Shanghai">中国标准时间 (UTC+8)</option>
+            <option value="America/New_York">美东时间 (EST/EDT)</option>
+            <option value="America/Los_Angeles">美西时间 (PST/PDT)</option>
+            <option value="Europe/London">伦敦时间 (GMT/BST)</option>
+            <option value="Europe/Berlin">柏林时间 (CET/CEST)</option>
+            <option value="Asia/Tokyo">东京时间 (JST)</option>
+            <option value="Asia/Kolkata">印度时间 (IST)</option>
+            <option value="Australia/Sydney">悉尼时间 (AEST)</option>
+            <option value="UTC">UTC</option>
+          </select>
+        </div>
+        <div class="form-group" style="flex:0;min-width:auto">
+          <label>&nbsp;</label>
+          <button class="btn btn-primary" onclick="convertTz()">转换 →</button>
+        </div>
+      </div>
+      <div id="tzResult" style="display:none" class="result-item"><div class="label">转换结果</div><div class="value" id="tzResultVal"></div></div>
+    </div>
+
+    <footer class="footer">在线工具集 · 所有处理均在浏览器本地完成</footer>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+  (() => {
+    // Nav
+    const navToggle = document.getElementById('nav-toggle');
+    const navItems = document.getElementById('nav-items');
+    navToggle.addEventListener('click', () => { navItems.classList.toggle('open'); navToggle.textContent = navItems.classList.contains('open') ? '✕' : '☰'; });
+      function closeAllCategories(except) { document.querySelectorAll('.nav-category').forEach(c => { if (c !== except) c.classList.remove('open'); }); }
+      document.querySelectorAll('.nav-category-btn').forEach(btn => { btn.addEventListener('click', e => { e.stopPropagation(); const cat = btn.parentElement; const wasOpen = cat.classList.contains('open'); closeAllCategories(cat); cat.classList.toggle('open', !wasOpen); }); });
+      document.addEventListener('click', e => { if (!e.target.closest('.nav-category')) closeAllCategories(); });
+      document.querySelectorAll('.nav-dropdown a').forEach(a => a.addEventListener('click', () => { closeAllCategories(); if (window.innerWidth <= 768) { navItems.classList.remove('open'); navToggle.textContent = '☰'; } }));
+    const cp = location.pathname.split('/').pop();
+    document.querySelectorAll('.nav-dropdown a').forEach(a => { if (a.getAttribute('href') === cp) a.classList.add('current'); });
+
+    // Live clock
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('liveTs').textContent = Math.floor(now.getTime() / 1000);
+      document.getElementById('liveDt').textContent = now.toLocaleString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }) + ' (本地时间)';
+    }
+    updateClock(); setInterval(updateClock, 1000);
+
+    // Set default datetime
+    const now = new Date();
+    const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 19);
+    document.getElementById('dtInput').value = local;
+    document.getElementById('tzInput').value = local;
+
+    // Ts → Date
+    window.tsToDate = function() {
+      let ts = document.getElementById('tsInput').value.trim();
+      if (!ts) return;
+      ts = Number(ts);
+      if (isNaN(ts)) { showToast('请输入有效数字'); return; }
+      // Auto detect seconds vs milliseconds
+      if (ts < 1e12) ts *= 1000;
+      const d = new Date(ts);
+      if (isNaN(d.getTime())) { showToast('无效时间戳'); return; }
+      const grid = document.getElementById('tsResults');
+      grid.style.display = 'grid';
+      grid.innerHTML = [
+        { label: '本地时间', value: d.toLocaleString('zh-CN') },
+        { label: 'UTC 时间', value: d.toUTCString() },
+        { label: 'ISO 8601', value: d.toISOString() },
+        { label: '秒级时间戳', value: Math.floor(d.getTime() / 1000) },
+        { label: '毫秒级时间戳', value: d.getTime() },
+        { label: '相对时间', value: getRelativeTime(d) },
+      ].map(r => `<div class="result-item" onclick="navigator.clipboard.writeText('${r.value}').then(()=>showToast('已复制'))"><div class="label">${r.label}</div><div class="value">${r.value}</div></div>`).join('');
+    };
+
+    // Date → Ts
+    window.dateToTs = function() {
+      const v = document.getElementById('dtInput').value;
+      if (!v) return;
+      const d = new Date(v);
+      const grid = document.getElementById('dtResults');
+      grid.style.display = 'grid';
+      grid.innerHTML = [
+        { label: '秒级时间戳', value: Math.floor(d.getTime() / 1000) },
+        { label: '毫秒级时间戳', value: d.getTime() },
+        { label: 'ISO 8601', value: d.toISOString() },
+        { label: 'UTC 字符串', value: d.toUTCString() },
+      ].map(r => `<div class="result-item" onclick="navigator.clipboard.writeText('${r.value}').then(()=>showToast('已复制'))"><div class="label">${r.label}</div><div class="value">${r.value}</div></div>`).join('');
+    };
+
+    // Timezone
+    window.convertTz = function() {
+      const v = document.getElementById('tzInput').value;
+      const tz = document.getElementById('tzSelect').value;
+      if (!v) return;
+      const d = new Date(v);
+      const result = d.toLocaleString('zh-CN', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+      document.getElementById('tzResult').style.display = '';
+      document.getElementById('tzResultVal').textContent = result + ' (' + tz + ')';
+    };
+
+    function getRelativeTime(d) {
+      const diff = Date.now() - d.getTime();
+      const abs = Math.abs(diff);
+      const suffix = diff > 0 ? '前' : '后';
+      if (abs < 60000) return Math.floor(abs/1000) + ' 秒' + suffix;
+      if (abs < 3600000) return Math.floor(abs/60000) + ' 分钟' + suffix;
+      if (abs < 86400000) return Math.floor(abs/3600000) + ' 小时' + suffix;
+      return Math.floor(abs/86400000) + ' 天' + suffix;
+    }
+
+    function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2000); }
+  })();
+  </script>
+</body>
+</html>
